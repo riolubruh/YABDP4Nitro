@@ -42,67 +42,87 @@ var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __moduleCache = /* @__PURE__ */ new WeakMap;
+function __accessProp(key) {
+  return this[key];
+}
 var __toCommonJS = (from) => {
-  var entry = __moduleCache.get(from), desc;
+  var entry = (__moduleCache ??= new WeakMap).get(from), desc;
   if (entry)
     return entry;
   entry = __defProp({}, "__esModule", { value: true });
-  if (from && typeof from === "object" || typeof from === "function")
-    __getOwnPropNames(from).map((key) => !__hasOwnProp.call(entry, key) && __defProp(entry, key, {
-      get: () => from[key],
-      enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-    }));
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (var key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(entry, key))
+        __defProp(entry, key, {
+          get: __accessProp.bind(from, key),
+          enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+        });
+  }
   __moduleCache.set(from, entry);
   return entry;
 };
+var __moduleCache;
+var __returnValue = (v) => v;
+function __exportSetter(name, newValue) {
+  this[name] = __returnValue.bind(null, newValue);
+}
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, {
       get: all[name],
       enumerable: true,
       configurable: true,
-      set: (newValue) => all[name] = () => newValue
+      set: __exportSetter.bind(all, name)
     });
 };
-var __esm = (fn, res) => () => (fn && (res = fn(fn = 0)), res);
+var __esm = (fn, res, err) => () => {
+  if (fn)
+    try {
+      res = fn(fn = 0);
+    } catch (e) {
+      err = [e];
+    }
+  if (err)
+    throw err[0];
+  return res;
+};
 
 // node:path
 var exports_path = {};
 __export(exports_path, {
-  sep: () => sep,
-  resolve: () => resolve,
-  relative: () => relative,
-  posix: () => posix,
-  parse: () => parse,
-  normalize: () => normalize,
-  join: () => join,
-  isAbsolute: () => isAbsolute,
-  format: () => format,
-  extname: () => extname,
-  dirname: () => dirname,
-  delimiter: () => delimiter,
-  default: () => path_default,
+  _makeLong: () => _makeLong,
   basename: () => basename,
-  _makeLong: () => _makeLong
+  default: () => path_default,
+  delimiter: () => delimiter,
+  dirname: () => dirname,
+  extname: () => extname,
+  format: () => format,
+  isAbsolute: () => isAbsolute,
+  join: () => join,
+  normalize: () => normalize,
+  parse: () => parse,
+  posix: () => posix,
+  relative: () => relative,
+  resolve: () => resolve,
+  sep: () => sep
 });
 function assertPath(path) {
   if (typeof path !== "string")
-    throw new TypeError("Path must be a string. Received " + JSON.stringify(path));
+    throw TypeError("Path must be a string. Received " + JSON.stringify(path));
 }
 function normalizeStringPosix(path, allowAboveRoot) {
   var res = "", lastSegmentLength = 0, lastSlash = -1, dots = 0, code;
-  for (var i2 = 0;i2 <= path.length; ++i2) {
-    if (i2 < path.length)
-      code = path.charCodeAt(i2);
+  for (var i = 0;i <= path.length; ++i) {
+    if (i < path.length)
+      code = path.charCodeAt(i);
     else if (code === 47)
       break;
     else
       code = 47;
     if (code === 47) {
-      if (lastSlash === i2 - 1 || dots === 1)
+      if (lastSlash === i - 1 || dots === 1)
         ;
-      else if (lastSlash !== i2 - 1 && dots === 2) {
+      else if (lastSlash !== i - 1 && dots === 2) {
         if (res.length < 2 || lastSegmentLength !== 2 || res.charCodeAt(res.length - 1) !== 46 || res.charCodeAt(res.length - 2) !== 46) {
           if (res.length > 2) {
             var lastSlashIndex = res.lastIndexOf("/");
@@ -111,11 +131,11 @@ function normalizeStringPosix(path, allowAboveRoot) {
                 res = "", lastSegmentLength = 0;
               else
                 res = res.slice(0, lastSlashIndex), lastSegmentLength = res.length - 1 - res.lastIndexOf("/");
-              lastSlash = i2, dots = 0;
+              lastSlash = i, dots = 0;
               continue;
             }
           } else if (res.length === 2 || res.length === 1) {
-            res = "", lastSegmentLength = 0, lastSlash = i2, dots = 0;
+            res = "", lastSegmentLength = 0, lastSlash = i, dots = 0;
             continue;
           }
         }
@@ -128,12 +148,12 @@ function normalizeStringPosix(path, allowAboveRoot) {
         }
       } else {
         if (res.length > 0)
-          res += "/" + path.slice(lastSlash + 1, i2);
+          res += "/" + path.slice(lastSlash + 1, i);
         else
-          res = path.slice(lastSlash + 1, i2);
-        lastSegmentLength = i2 - lastSlash - 1;
+          res = path.slice(lastSlash + 1, i);
+        lastSegmentLength = i - lastSlash - 1;
       }
-      lastSlash = i2, dots = 0;
+      lastSlash = i, dots = 0;
     } else if (code === 46 && dots !== -1)
       ++dots;
     else
@@ -141,20 +161,20 @@ function normalizeStringPosix(path, allowAboveRoot) {
   }
   return res;
 }
-function _format(sep, pathObject) {
+function _format(sep2, pathObject) {
   var dir = pathObject.dir || pathObject.root, base = pathObject.base || (pathObject.name || "") + (pathObject.ext || "");
   if (!dir)
     return base;
   if (dir === pathObject.root)
     return dir + base;
-  return dir + sep + base;
+  return dir + sep2 + base;
 }
 function resolve() {
   var resolvedPath = "", resolvedAbsolute = false, cwd;
-  for (var i2 = arguments.length - 1;i2 >= -1 && !resolvedAbsolute; i2--) {
+  for (var i = arguments.length - 1;i >= -1 && !resolvedAbsolute; i--) {
     var path;
-    if (i2 >= 0)
-      path = arguments[i2];
+    if (i >= 0)
+      path = arguments[i];
     else {
       if (cwd === undefined)
         cwd = process.cwd();
@@ -177,12 +197,12 @@ function resolve() {
 function normalize(path) {
   if (assertPath(path), path.length === 0)
     return ".";
-  var isAbsolute = path.charCodeAt(0) === 47, trailingSeparator = path.charCodeAt(path.length - 1) === 47;
-  if (path = normalizeStringPosix(path, !isAbsolute), path.length === 0 && !isAbsolute)
+  var isAbsolute2 = path.charCodeAt(0) === 47, trailingSeparator = path.charCodeAt(path.length - 1) === 47;
+  if (path = normalizeStringPosix(path, !isAbsolute2), path.length === 0 && !isAbsolute2)
     path = ".";
   if (path.length > 0 && trailingSeparator)
     path += "/";
-  if (isAbsolute)
+  if (isAbsolute2)
     return "/" + path;
   return path;
 }
@@ -193,8 +213,8 @@ function join() {
   if (arguments.length === 0)
     return ".";
   var joined;
-  for (var i2 = 0;i2 < arguments.length; ++i2) {
-    var arg = arguments[i2];
+  for (var i = 0;i < arguments.length; ++i) {
+    var arg = arguments[i];
     if (assertPath(arg), arg.length > 0)
       if (joined === undefined)
         joined = arg;
@@ -218,31 +238,31 @@ function relative(from, to) {
   for (;toStart < to.length; ++toStart)
     if (to.charCodeAt(toStart) !== 47)
       break;
-  var toEnd = to.length, toLen = toEnd - toStart, length = fromLen < toLen ? fromLen : toLen, lastCommonSep = -1, i2 = 0;
-  for (;i2 <= length; ++i2) {
-    if (i2 === length) {
+  var toEnd = to.length, toLen = toEnd - toStart, length = fromLen < toLen ? fromLen : toLen, lastCommonSep = -1, i = 0;
+  for (;i <= length; ++i) {
+    if (i === length) {
       if (toLen > length) {
-        if (to.charCodeAt(toStart + i2) === 47)
-          return to.slice(toStart + i2 + 1);
-        else if (i2 === 0)
-          return to.slice(toStart + i2);
+        if (to.charCodeAt(toStart + i) === 47)
+          return to.slice(toStart + i + 1);
+        else if (i === 0)
+          return to.slice(toStart + i);
       } else if (fromLen > length) {
-        if (from.charCodeAt(fromStart + i2) === 47)
-          lastCommonSep = i2;
-        else if (i2 === 0)
+        if (from.charCodeAt(fromStart + i) === 47)
+          lastCommonSep = i;
+        else if (i === 0)
           lastCommonSep = 0;
       }
       break;
     }
-    var fromCode = from.charCodeAt(fromStart + i2), toCode = to.charCodeAt(toStart + i2);
+    var fromCode = from.charCodeAt(fromStart + i), toCode = to.charCodeAt(toStart + i);
     if (fromCode !== toCode)
       break;
     else if (fromCode === 47)
-      lastCommonSep = i2;
+      lastCommonSep = i;
   }
   var out = "";
-  for (i2 = fromStart + lastCommonSep + 1;i2 <= fromEnd; ++i2)
-    if (i2 === fromEnd || from.charCodeAt(i2) === 47)
+  for (i = fromStart + lastCommonSep + 1;i <= fromEnd; ++i)
+    if (i === fromEnd || from.charCodeAt(i) === 47)
       if (out.length === 0)
         out += "..";
       else
@@ -262,10 +282,10 @@ function dirname(path) {
   if (assertPath(path), path.length === 0)
     return ".";
   var code = path.charCodeAt(0), hasRoot = code === 47, end = -1, matchedSlash = true;
-  for (var i2 = path.length - 1;i2 >= 1; --i2)
-    if (code = path.charCodeAt(i2), code === 47) {
+  for (var i = path.length - 1;i >= 1; --i)
+    if (code = path.charCodeAt(i), code === 47) {
       if (!matchedSlash) {
-        end = i2;
+        end = i;
         break;
       }
     } else
@@ -278,27 +298,27 @@ function dirname(path) {
 }
 function basename(path, ext) {
   if (ext !== undefined && typeof ext !== "string")
-    throw new TypeError('"ext" argument must be a string');
+    throw TypeError('"ext" argument must be a string');
   assertPath(path);
-  var start = 0, end = -1, matchedSlash = true, i2;
+  var start = 0, end = -1, matchedSlash = true, i;
   if (ext !== undefined && ext.length > 0 && ext.length <= path.length) {
     if (ext.length === path.length && ext === path)
       return "";
     var extIdx = ext.length - 1, firstNonSlashEnd = -1;
-    for (i2 = path.length - 1;i2 >= 0; --i2) {
-      var code = path.charCodeAt(i2);
+    for (i = path.length - 1;i >= 0; --i) {
+      var code = path.charCodeAt(i);
       if (code === 47) {
         if (!matchedSlash) {
-          start = i2 + 1;
+          start = i + 1;
           break;
         }
       } else {
         if (firstNonSlashEnd === -1)
-          matchedSlash = false, firstNonSlashEnd = i2 + 1;
+          matchedSlash = false, firstNonSlashEnd = i + 1;
         if (extIdx >= 0)
           if (code === ext.charCodeAt(extIdx)) {
             if (--extIdx === -1)
-              end = i2;
+              end = i;
           } else
             extIdx = -1, end = firstNonSlashEnd;
       }
@@ -309,14 +329,14 @@ function basename(path, ext) {
       end = path.length;
     return path.slice(start, end);
   } else {
-    for (i2 = path.length - 1;i2 >= 0; --i2)
-      if (path.charCodeAt(i2) === 47) {
+    for (i = path.length - 1;i >= 0; --i)
+      if (path.charCodeAt(i) === 47) {
         if (!matchedSlash) {
-          start = i2 + 1;
+          start = i + 1;
           break;
         }
       } else if (end === -1)
-        matchedSlash = false, end = i2 + 1;
+        matchedSlash = false, end = i + 1;
     if (end === -1)
       return "";
     return path.slice(start, end);
@@ -325,20 +345,20 @@ function basename(path, ext) {
 function extname(path) {
   assertPath(path);
   var startDot = -1, startPart = 0, end = -1, matchedSlash = true, preDotState = 0;
-  for (var i2 = path.length - 1;i2 >= 0; --i2) {
-    var code = path.charCodeAt(i2);
+  for (var i = path.length - 1;i >= 0; --i) {
+    var code = path.charCodeAt(i);
     if (code === 47) {
       if (!matchedSlash) {
-        startPart = i2 + 1;
+        startPart = i + 1;
         break;
       }
       continue;
     }
     if (end === -1)
-      matchedSlash = false, end = i2 + 1;
+      matchedSlash = false, end = i + 1;
     if (code === 46) {
       if (startDot === -1)
-        startDot = i2;
+        startDot = i;
       else if (preDotState !== 1)
         preDotState = 1;
     } else if (startDot !== -1)
@@ -350,7 +370,7 @@ function extname(path) {
 }
 function format(pathObject) {
   if (pathObject === null || typeof pathObject !== "object")
-    throw new TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof pathObject);
+    throw TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof pathObject);
   return _format("/", pathObject);
 }
 function parse(path) {
@@ -363,20 +383,20 @@ function parse(path) {
     ret.root = "/", start = 1;
   else
     start = 0;
-  var startDot = -1, startPart = 0, end = -1, matchedSlash = true, i2 = path.length - 1, preDotState = 0;
-  for (;i2 >= start; --i2) {
-    if (code = path.charCodeAt(i2), code === 47) {
+  var startDot = -1, startPart = 0, end = -1, matchedSlash = true, i = path.length - 1, preDotState = 0;
+  for (;i >= start; --i) {
+    if (code = path.charCodeAt(i), code === 47) {
       if (!matchedSlash) {
-        startPart = i2 + 1;
+        startPart = i + 1;
         break;
       }
       continue;
     }
     if (end === -1)
-      matchedSlash = false, end = i2 + 1;
+      matchedSlash = false, end = i + 1;
     if (code === 46) {
       if (startDot === -1)
-        startDot = i2;
+        startDot = i;
       else if (preDotState !== 1)
         preDotState = 1;
     } else if (startDot !== -1)
@@ -410,48 +430,57 @@ var init_path = __esm(() => {
 // src/index.tsx
 var exports_src = {};
 __export(exports_src, {
-  fs: () => fs,
-  default: () => Plugin,
+  _path: () => _path,
   controller: () => controller,
-  _path: () => _path
+  default: () => Plugin,
+  fs: () => fs
 });
 module.exports = __toCommonJS(exports_src);
-
-// src/global/shared/index.tsx
-var BetterDiscord = new BdApi("YABDP4Nitro");
 
 // src/patches/modules/index.ts
 var exports_modules = {};
 __export(exports_modules, {
-  VideoCodec: () => videoCodecs_default,
-  UserProfileV2: () => UserProfileV2_default,
-  UserBgCallTile: () => userCallTileBg_default,
-  UnlockStickers: () => unlockStickers_default,
-  UnlockEmojis: () => unlockEmojis_default,
-  StreamBypass: () => streamBypass_default,
-  SharpenStreams: () => sharpenStreams_default,
-  SendMessage: () => _sendMessage_default,
-  RenderMessageEmbeds: () => renderMessageEmbeds_default,
-  RenderMessage: () => renderMessage_default,
-  PremiumType: () => premiumType_default,
-  MaxFileSize: () => maxFileSize_default,
-  GoLiveModal: () => goLiveModal_default,
-  GifPickerContext: () => gifPickerContext_default,
-  GetAvatarURL: () => getAvatarURL_default,
-  FakeUserProfile: () => fakeUserProfile_default,
-  FakeUser: () => fakeUser_default,
-  FakeBanners: () => banners_default,
-  EditMessage: () => editMessage_default,
-  DEV: () => dev_default,
-  CustomThemeApply: () => customClientThemes_default,
-  CustomCameraPreview: () => customCameraBackground_default,
-  ClipsBypass: () => clipsBypass_default,
-  ClientThemes: () => clientThemes_default,
-  CanUserUse: () => canUserUse_default,
-  BlockedUserContext: () => blockedUserContext_default,
+  AnimatedUserBanner: () => getUserBannerURL_default,
   AppIcons: () => appIcons_default,
-  AnimatedUserBanner: () => getUserBannerURL_default
+  BlockedUserContext: () => blockedUserContext_default,
+  CanUserUse: () => canUserUse_default,
+  ClientThemes: () => clientThemes_default,
+  ClipsBypass: () => clipsBypass_default,
+  CustomCameraPreview: () => customCameraBackground_default,
+  CustomThemeApply: () => customClientThemes_default,
+  DEV: () => dev_default,
+  EditMessage: () => editMessage_default,
+  FakeBanners: () => banners_default,
+  FakeUser: () => fakeUser_default,
+  FakeUserProfile: () => fakeUserProfile_default,
+  GetAvatarURL: () => getAvatarURL_default,
+  GifPickerContext: () => gifPickerContext_default,
+  GoLiveModal: () => goLiveModal_default,
+  MaxFileSize: () => maxFileSize_default,
+  PremiumType: () => premiumType_default,
+  RenderMessage: () => renderMessage_default,
+  RenderMessageEmbeds: () => renderMessageEmbeds_default,
+  SendMessage: () => _sendMessage_default,
+  SharpenStreams: () => sharpenStreams_default,
+  StreamBypass: () => streamBypass_default,
+  UnlockEmojis: () => unlockEmojis_default,
+  UnlockStickers: () => unlockStickers_default,
+  UserBgCallTile: () => userCallTileBg_default,
+  UserProfileV2: () => UserProfileV2_default,
+  VideoCodec: () => videoCodecs_default
 });
+
+// src/patches/contextMenus/index.ts
+var exports_contextMenus = {};
+__export(exports_contextMenus, {
+  ExpressionPickerContextMenu: () => expressionPicker_default,
+  IgnoreUserContextMenu: () => user_default,
+  MessageContextMenu: () => message_default,
+  StreamContextMenu: () => streamContext_default
+});
+
+// src/global/shared/index.tsx
+var BetterDiscord = new BdApi("YABDP4Nitro");
 
 // src/global/stores/CustomUserProfileStore.ts
 var CustomUserProfileStore_default = new class CustomUserProfileStore {
@@ -745,7 +774,7 @@ function getRevealedTextFromCustomStatus(userId, shouldInclude) {
 }
 function secondsightifyRevealOnly(t) {
   if ([...t].some((x) => 917504 < x.codePointAt(0) && x.codePointAt(0) < 917631)) {
-    return ((t2) => [...t2].map((x) => 917504 < x.codePointAt(0) && x.codePointAt(0) < 917631 ? String.fromCodePoint(x.codePointAt(0) - 917504) : x).join(""))(t);
+    return ((t) => [...t].map((x) => 917504 < x.codePointAt(0) && x.codePointAt(0) < 917631 ? String.fromCodePoint(x.codePointAt(0) - 917504) : x).join(""))(t);
   } else {
     return;
   }
@@ -754,7 +783,7 @@ function secondsightifyEncodeOnly(t) {
   if ([...t].some((x) => 917504 < x.codePointAt(0) && x.codePointAt(0) < 917631)) {
     return;
   } else {
-    return ((t2) => [...t2].map((x) => 0 < x.codePointAt(0) && x.codePointAt(0) < 127 ? String.fromCodePoint(x.codePointAt(0) + 917504) : x).join(""))(t);
+    return ((t) => [...t].map((x) => 0 < x.codePointAt(0) && x.codePointAt(0) < 127 ? String.fromCodePoint(x.codePointAt(0) + 917504) : x).join(""))(t);
   }
 }
 function shouldSkipEmojiBypass(emoji, currentChannelId) {
@@ -1772,23 +1801,23 @@ var fetchAPIModule = {
   send
 };
 function removeCallback(storages, id) {
-  storages.forEach((storage2) => {
-    const items = storage2.loaderCallbacks;
+  storages.forEach((storage) => {
+    const items = storage.loaderCallbacks;
     if (items)
-      storage2.loaderCallbacks = items.filter((row) => row.id !== id);
+      storage.loaderCallbacks = items.filter((row) => row.id !== id);
   });
 }
-function updateCallbacks(storage2) {
-  if (!storage2.pendingCallbacksFlag) {
-    storage2.pendingCallbacksFlag = true;
+function updateCallbacks(storage) {
+  if (!storage.pendingCallbacksFlag) {
+    storage.pendingCallbacksFlag = true;
     setTimeout(() => {
-      storage2.pendingCallbacksFlag = false;
-      const items = storage2.loaderCallbacks ? storage2.loaderCallbacks.slice(0) : [];
+      storage.pendingCallbacksFlag = false;
+      const items = storage.loaderCallbacks ? storage.loaderCallbacks.slice(0) : [];
       if (!items.length)
         return;
       let hasPending = false;
-      const provider = storage2.provider;
-      const prefix = storage2.prefix;
+      const provider = storage.provider;
+      const prefix = storage.prefix;
       items.forEach((item) => {
         const icons = item.icons;
         const oldLength = icons.pending.length;
@@ -1796,13 +1825,13 @@ function updateCallbacks(storage2) {
           if (icon.prefix !== prefix)
             return true;
           const name = icon.name;
-          if (storage2.icons[name])
+          if (storage.icons[name])
             icons.loaded.push({
               provider,
               prefix,
               name
             });
-          else if (storage2.missing.has(name))
+          else if (storage.missing.has(name))
             icons.missing.push({
               provider,
               prefix,
@@ -1816,7 +1845,7 @@ function updateCallbacks(storage2) {
         });
         if (icons.pending.length !== oldLength) {
           if (!hasPending)
-            removeCallback([storage2], item.id);
+            removeCallback([storage], item.id);
           item.callback(icons.loaded.slice(0), icons.missing.slice(0), icons.pending.slice(0), item.abort);
         }
       });
@@ -1835,8 +1864,8 @@ function storeCallback(callback, icons, pendingSources) {
     callback,
     abort
   };
-  pendingSources.forEach((storage2) => {
-    (storage2.loaderCallbacks || (storage2.loaderCallbacks = [])).push(item);
+  pendingSources.forEach((storage) => {
+    (storage.loaderCallbacks || (storage.loaderCallbacks = [])).push(item);
   });
   return abort;
 }
@@ -1846,7 +1875,7 @@ function sortIcons(icons) {
     missing: [],
     pending: []
   };
-  const storage2 = Object.create(null);
+  const storage = Object.create(null);
   icons.sort((a, b) => {
     if (a.provider !== b.provider)
       return a.provider.localeCompare(b.provider);
@@ -1866,7 +1895,7 @@ function sortIcons(icons) {
     const provider = icon.provider;
     const prefix = icon.prefix;
     const name = icon.name;
-    const providerStorage = storage2[provider] || (storage2[provider] = Object.create(null));
+    const providerStorage = storage[provider] || (storage[provider] = Object.create(null));
     const localStorage = providerStorage[prefix] || (providerStorage[prefix] = getStorage(provider, prefix));
     let list;
     if (name in localStorage.icons)
@@ -1884,10 +1913,10 @@ function sortIcons(icons) {
   });
   return result;
 }
-function listToIcons(list, validate = true, simpleNames2 = false) {
+function listToIcons(list, validate = true, simpleNames = false) {
   const result = [];
   list.forEach((item) => {
-    const icon = typeof item === "string" ? stringToIcon(item, validate, simpleNames2) : item;
+    const icon = typeof item === "string" ? stringToIcon(item, validate, simpleNames) : item;
     if (icon)
       result.push(icon);
   });
@@ -2096,14 +2125,14 @@ function getRedundancyCache(provider) {
 }
 function sendAPIQuery(target, query, callback) {
   let redundancy;
-  let send2;
+  let send;
   if (typeof target === "string") {
     const api = getAPIModule(target);
     if (!api) {
       callback(undefined, 424);
       return emptyCallback$1;
     }
-    send2 = api.send;
+    send = api.send;
     const cached = getRedundancyCache(target);
     if (cached)
       redundancy = cached.redundancy;
@@ -2114,22 +2143,22 @@ function sendAPIQuery(target, query, callback) {
       const moduleKey = target.resources ? target.resources[0] : "";
       const api = getAPIModule(moduleKey);
       if (api)
-        send2 = api.send;
+        send = api.send;
     }
   }
-  if (!redundancy || !send2) {
+  if (!redundancy || !send) {
     callback(undefined, 424);
     return emptyCallback$1;
   }
-  return redundancy.query(query, send2, callback)().abort;
+  return redundancy.query(query, send, callback)().abort;
 }
 function emptyCallback() {}
-function loadedNewIcons(storage2) {
-  if (!storage2.iconsLoaderFlag) {
-    storage2.iconsLoaderFlag = true;
+function loadedNewIcons(storage) {
+  if (!storage.iconsLoaderFlag) {
+    storage.iconsLoaderFlag = true;
     setTimeout(() => {
-      storage2.iconsLoaderFlag = false;
-      updateCallbacks(storage2);
+      storage.iconsLoaderFlag = false;
+      updateCallbacks(storage);
     });
   }
 }
@@ -2144,19 +2173,19 @@ function checkIconNamesForAPI(icons) {
     invalid
   };
 }
-function parseLoaderResponse(storage2, icons, data) {
+function parseLoaderResponse(storage, icons, data) {
   function checkMissing() {
-    const pending = storage2.pendingIcons;
+    const pending = storage.pendingIcons;
     icons.forEach((name) => {
       if (pending)
         pending.delete(name);
-      if (!storage2.icons[name])
-        storage2.missing.add(name);
+      if (!storage.icons[name])
+        storage.missing.add(name);
     });
   }
   if (data && typeof data === "object")
     try {
-      const parsed = addIconSet(storage2, data);
+      const parsed = addIconSet(storage, data);
       if (!parsed.length) {
         checkMissing();
         return;
@@ -2165,7 +2194,7 @@ function parseLoaderResponse(storage2, icons, data) {
       console.error(err);
     }
   checkMissing();
-  loadedNewIcons(storage2);
+  loadedNewIcons(storage);
 }
 function parsePossiblyAsyncResponse(response, callback) {
   if (response instanceof Promise)
@@ -2177,24 +2206,24 @@ function parsePossiblyAsyncResponse(response, callback) {
   else
     callback(response);
 }
-function loadNewIcons(storage2, icons) {
-  if (!storage2.iconsToLoad)
-    storage2.iconsToLoad = icons;
+function loadNewIcons(storage, icons) {
+  if (!storage.iconsToLoad)
+    storage.iconsToLoad = icons;
   else
-    storage2.iconsToLoad = storage2.iconsToLoad.concat(icons).sort();
-  if (!storage2.iconsQueueFlag) {
-    storage2.iconsQueueFlag = true;
+    storage.iconsToLoad = storage.iconsToLoad.concat(icons).sort();
+  if (!storage.iconsQueueFlag) {
+    storage.iconsQueueFlag = true;
     setTimeout(() => {
-      storage2.iconsQueueFlag = false;
-      const { provider, prefix } = storage2;
-      const icons$1 = storage2.iconsToLoad;
-      delete storage2.iconsToLoad;
+      storage.iconsQueueFlag = false;
+      const { provider, prefix } = storage;
+      const icons$1 = storage.iconsToLoad;
+      delete storage.iconsToLoad;
       if (!icons$1 || !icons$1.length)
         return;
-      const customIconLoader = storage2.loadIcon;
-      if (storage2.loadIcons && (icons$1.length > 1 || !customIconLoader)) {
-        parsePossiblyAsyncResponse(storage2.loadIcons(icons$1, prefix, provider), (data) => {
-          parseLoaderResponse(storage2, icons$1, data);
+      const customIconLoader = storage.loadIcon;
+      if (storage.loadIcons && (icons$1.length > 1 || !customIconLoader)) {
+        parsePossiblyAsyncResponse(storage.loadIcons(icons$1, prefix, provider), (data) => {
+          parseLoaderResponse(storage, icons$1, data);
         });
         return;
       }
@@ -2206,25 +2235,25 @@ function loadNewIcons(storage2, icons) {
               prefix,
               icons: { [name]: data }
             } : null;
-            parseLoaderResponse(storage2, [name], iconSet);
+            parseLoaderResponse(storage, [name], iconSet);
           });
         });
         return;
       }
       const { valid, invalid } = checkIconNamesForAPI(icons$1);
       if (invalid.length)
-        parseLoaderResponse(storage2, invalid, null);
+        parseLoaderResponse(storage, invalid, null);
       if (!valid.length)
         return;
       const api = prefix.match(matchIconName) ? getAPIModule(provider) : null;
       if (!api) {
-        parseLoaderResponse(storage2, valid, null);
+        parseLoaderResponse(storage, valid, null);
         return;
       }
       const params = api.prepare(provider, prefix, valid);
       params.forEach((item) => {
         sendAPIQuery(provider, item, (data) => {
-          parseLoaderResponse(storage2, item.icons, data);
+          parseLoaderResponse(storage, item.icons, data);
         });
       });
     });
@@ -2260,17 +2289,17 @@ var loadIcons = (icons, callback) => {
   });
   sortedIcons.pending.forEach((icon) => {
     const { provider, prefix, name } = icon;
-    const storage2 = getStorage(provider, prefix);
-    const pendingQueue = storage2.pendingIcons || (storage2.pendingIcons = /* @__PURE__ */ new Set);
+    const storage = getStorage(provider, prefix);
+    const pendingQueue = storage.pendingIcons || (storage.pendingIcons = /* @__PURE__ */ new Set);
     if (!pendingQueue.has(name)) {
       pendingQueue.add(name);
       newIcons[provider][prefix].push(name);
     }
   });
-  sources.forEach((storage2) => {
-    const list = newIcons[storage2.provider][storage2.prefix];
+  sources.forEach((storage) => {
+    const list = newIcons[storage.provider][storage.prefix];
     if (list.length)
-      loadNewIcons(storage2, list);
+      loadNewIcons(storage, list);
   });
   return callback ? storeCallback(callback, sortedIcons, sources) : emptyCallback;
 };
@@ -2413,11 +2442,11 @@ var render = (icon, props, name) => {
     const iconName = stringToIcon(name, false, true);
     if (iconName) {
       const classNames = ["iconify"];
-      const props2 = [
+      const props = [
         "provider",
         "prefix"
       ];
-      for (const prop of props2) {
+      for (const prop of props) {
         if (iconName[prop]) {
           classNames.push("iconify--" + iconName[prop]);
         }
@@ -2558,20 +2587,20 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
 function IconComponent(props) {
   const [mounted, setMounted] = useState(!!props.ssr);
   const [abort, setAbort] = useState({});
-  function getInitialState(mounted2) {
-    if (mounted2) {
-      const name2 = props.icon;
-      if (typeof name2 === "object") {
+  function getInitialState(mounted) {
+    if (mounted) {
+      const name = props.icon;
+      if (typeof name === "object") {
         return {
           name: "",
-          data: name2
+          data: name
         };
       }
-      const data2 = getIconData(name2);
-      if (data2) {
+      const data = getIconData(name);
+      if (data) {
         return {
-          name: name2,
-          data: data2
+          name,
+          data
         };
       }
     }
@@ -2596,26 +2625,26 @@ function IconComponent(props) {
   }
   function updateState() {
     var _a;
-    const name2 = props.icon;
-    if (typeof name2 === "object") {
+    const name = props.icon;
+    if (typeof name === "object") {
       changeState({
         name: "",
-        data: name2
+        data: name
       });
       return;
     }
-    const data2 = getIconData(name2);
+    const data = getIconData(name);
     if (changeState({
-      name: name2,
-      data: data2
+      name,
+      data
     })) {
-      if (data2 === undefined) {
-        const callback = loadIcons([name2], updateState);
+      if (data === undefined) {
+        const callback = loadIcons([name], updateState);
         setAbort({
           callback
         });
-      } else if (data2) {
-        (_a = props.onLoad) === null || _a === undefined || _a.call(props, name2);
+      } else if (data) {
+        (_a = props.onLoad) === null || _a === undefined || _a.call(props, name);
       }
     }
   }
@@ -2718,7 +2747,7 @@ var wpFilter = {
   byPrototypeKeys: (...keys) => Webpack.Filters.byPrototypeKeys(...keys),
   byStrings: (...strings) => Webpack.Filters.byStrings(...strings),
   bySource: (...source) => Webpack.Filters.bySource(...source),
-  byRegex: (regex2) => Webpack.Filters.byRegex(regex2),
+  byRegex: (regex) => Webpack.Filters.byRegex(regex),
   byDisplayName: (name) => Webpack.Filters.byDisplayName(name),
   byStoreName: (name) => Webpack.Filters.byStoreName(name),
   combine: (...filters) => Webpack.Filters.combine(...filters),
@@ -3019,8 +3048,8 @@ var banners_default = {
         user: props.user
       }), ret]);
       try {
-        NodePatcher.patch(newRet ?? ret, (props2, res) => {
-          const bannerUrl = getBannerUrl(props2.user.id);
+        NodePatcher.patch(newRet ?? ret, (props, res) => {
+          const bannerUrl = getBannerUrl(props.user.id);
           bannerUrl && (res.props.bannerSrc = bannerUrl);
         });
       } catch (e) {
@@ -3214,25 +3243,25 @@ var x;
 var i;
 var hMap = function(cd, mb, r) {
   var s = cd.length;
-  var i2 = 0;
+  var i = 0;
   var l = new u16(mb);
-  for (;i2 < s; ++i2) {
-    if (cd[i2])
-      ++l[cd[i2] - 1];
+  for (;i < s; ++i) {
+    if (cd[i])
+      ++l[cd[i] - 1];
   }
   var le = new u16(mb);
-  for (i2 = 1;i2 < mb; ++i2) {
-    le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
+  for (i = 1;i < mb; ++i) {
+    le[i] = le[i - 1] + l[i - 1] << 1;
   }
   var co;
   if (r) {
     co = new u16(1 << mb);
     var rvb = 15 - mb;
-    for (i2 = 0;i2 < s; ++i2) {
-      if (cd[i2]) {
-        var sv = i2 << 4 | cd[i2];
-        var r_1 = mb - cd[i2];
-        var v = le[cd[i2] - 1]++ << r_1;
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        var sv = i << 4 | cd[i];
+        var r_1 = mb - cd[i];
+        var v = le[cd[i] - 1]++ << r_1;
         for (var m = v | (1 << r_1) - 1;v <= m; ++v) {
           co[rev[v] >> rvb] = sv;
         }
@@ -3240,9 +3269,9 @@ var hMap = function(cd, mb, r) {
     }
   } else {
     co = new u16(s);
-    for (i2 = 0;i2 < s; ++i2) {
-      if (cd[i2]) {
-        co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
       }
     }
   }
@@ -3317,9 +3346,9 @@ var wbits16 = function(d, p, v) {
 };
 var hTree = function(d, mb) {
   var t = [];
-  for (var i2 = 0;i2 < d.length; ++i2) {
-    if (d[i2])
-      t.push({ s: i2, f: d[i2] });
+  for (var i = 0;i < d.length; ++i) {
+    if (d[i])
+      t.push({ s: i, f: d[i] });
   }
   var s = t.length;
   var t2 = t.slice();
@@ -3334,28 +3363,28 @@ var hTree = function(d, mb) {
     return a.f - b.f;
   });
   t.push({ s: -1, f: 25001 });
-  var l = t[0], r = t[1], i0 = 0, i1 = 1, i22 = 2;
+  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
   t[0] = { s: -1, f: l.f + r.f, l, r };
   while (i1 != s - 1) {
-    l = t[t[i0].f < t[i22].f ? i0++ : i22++];
-    r = t[i0 != i1 && t[i0].f < t[i22].f ? i0++ : i22++];
+    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
+    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
     t[i1++] = { s: -1, f: l.f + r.f, l, r };
   }
   var maxSym = t2[0].s;
-  for (var i2 = 1;i2 < s; ++i2) {
-    if (t2[i2].s > maxSym)
-      maxSym = t2[i2].s;
+  for (var i = 1;i < s; ++i) {
+    if (t2[i].s > maxSym)
+      maxSym = t2[i].s;
   }
   var tr = new u16(maxSym + 1);
   var mbt = ln(t[i1 - 1], tr, 0);
   if (mbt > mb) {
-    var i2 = 0, dt = 0;
+    var i = 0, dt = 0;
     var lft = mbt - mb, cst = 1 << lft;
     t2.sort(function(a, b) {
       return tr[b.s] - tr[a.s] || a.f - b.f;
     });
-    for (;i2 < s; ++i2) {
-      var i2_1 = t2[i2].s;
+    for (;i < s; ++i) {
+      var i2_1 = t2[i].s;
       if (tr[i2_1] > mb) {
         dt += cst - (1 << mbt - tr[i2_1]);
         tr[i2_1] = mb;
@@ -3364,14 +3393,14 @@ var hTree = function(d, mb) {
     }
     dt >>= lft;
     while (dt > 0) {
-      var i2_2 = t2[i2].s;
+      var i2_2 = t2[i].s;
       if (tr[i2_2] < mb)
         dt -= 1 << mb - tr[i2_2]++ - 1;
       else
-        ++i2;
+        ++i;
     }
-    for (;i2 >= 0 && dt; --i2) {
-      var i2_3 = t2[i2].s;
+    for (;i >= 0 && dt; --i) {
+      var i2_3 = t2[i].s;
       if (tr[i2_3] == mb) {
         --tr[i2_3];
         ++dt;
@@ -3393,8 +3422,8 @@ var lc = function(c) {
   var w = function(v) {
     cl[cli++] = v;
   };
-  for (var i2 = 1;i2 <= s; ++i2) {
-    if (c[i2] == cln && i2 != s)
+  for (var i = 1;i <= s; ++i) {
+    if (c[i] == cln && i != s)
       ++cls;
     else {
       if (!cln && cls > 2) {
@@ -3414,15 +3443,15 @@ var lc = function(c) {
       while (cls--)
         w(cln);
       cls = 1;
-      cln = c[i2];
+      cln = c[i];
     }
   }
   return { c: cl.subarray(0, cli), n: s };
 };
 var clen = function(cf, cl) {
   var l = 0;
-  for (var i2 = 0;i2 < cl.length; ++i2)
-    l += cf[i2] * cl[i2];
+  for (var i = 0;i < cl.length; ++i)
+    l += cf[i] * cl[i];
   return l;
 };
 var wfblk = function(out, pos, dat) {
@@ -3432,23 +3461,23 @@ var wfblk = function(out, pos, dat) {
   out[o + 1] = s >> 8;
   out[o + 2] = out[o] ^ 255;
   out[o + 3] = out[o + 1] ^ 255;
-  for (var i2 = 0;i2 < s; ++i2)
-    out[o + i2 + 4] = dat[i2];
+  for (var i = 0;i < s; ++i)
+    out[o + i + 4] = dat[i];
   return (o + 4 + s) * 8;
 };
 var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
   wbits(out, p++, final);
   ++lf[256];
-  var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
-  var _b2 = hTree(df, 15), ddt = _b2.t, mdb = _b2.l;
-  var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
-  var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
+  var _a = hTree(lf, 15), { t: dlt, l: mlb } = _a;
+  var _b = hTree(df, 15), { t: ddt, l: mdb } = _b;
+  var _c = lc(dlt), { c: lclt, n: nlc } = _c;
+  var _d = lc(ddt), { c: lcdt, n: ndc } = _d;
   var lcfreq = new u16(19);
-  for (var i2 = 0;i2 < lclt.length; ++i2)
-    ++lcfreq[lclt[i2] & 31];
-  for (var i2 = 0;i2 < lcdt.length; ++i2)
-    ++lcfreq[lcdt[i2] & 31];
-  var _e = hTree(lcfreq, 7), lct = _e.t, mlcb = _e.l;
+  for (var i = 0;i < lclt.length; ++i)
+    ++lcfreq[lclt[i] & 31];
+  for (var i = 0;i < lcdt.length; ++i)
+    ++lcfreq[lcdt[i] & 31];
+  var _e = hTree(lcfreq, 7), { t: lct, l: mlcb } = _e;
   var nlcc = 19;
   for (;nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
     ;
@@ -3466,24 +3495,24 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
     wbits(out, p + 5, ndc - 1);
     wbits(out, p + 10, nlcc - 4);
     p += 14;
-    for (var i2 = 0;i2 < nlcc; ++i2)
-      wbits(out, p + 3 * i2, lct[clim[i2]]);
+    for (var i = 0;i < nlcc; ++i)
+      wbits(out, p + 3 * i, lct[clim[i]]);
     p += 3 * nlcc;
     var lcts = [lclt, lcdt];
     for (var it = 0;it < 2; ++it) {
       var clct = lcts[it];
-      for (var i2 = 0;i2 < clct.length; ++i2) {
-        var len = clct[i2] & 31;
+      for (var i = 0;i < clct.length; ++i) {
+        var len = clct[i] & 31;
         wbits(out, p, llm[len]), p += lct[len];
         if (len > 15)
-          wbits(out, p, clct[i2] >> 5 & 127), p += clct[i2] >> 12;
+          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
       }
     }
   } else {
     lm = flm, ll = flt, dm = fdm, dl = fdt;
   }
-  for (var i2 = 0;i2 < li; ++i2) {
-    var sym = syms[i2];
+  for (var i = 0;i < li; ++i) {
+    var sym = syms[i];
     if (sym > 255) {
       var len = sym >> 18 & 31;
       wbits16(out, p, lm[len + 257]), p += ll[len + 257];
@@ -3516,36 +3545,36 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     var msk_1 = (1 << plvl) - 1;
     var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
     var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
-    var hsh = function(i3) {
-      return (dat[i3] ^ dat[i3 + 1] << bs1_1 ^ dat[i3 + 2] << bs2_1) & msk_1;
+    var hsh = function(i) {
+      return (dat[i] ^ dat[i + 1] << bs1_1 ^ dat[i + 2] << bs2_1) & msk_1;
     };
     var syms = new i32(25000);
     var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
-    for (;i2 + 2 < s; ++i2) {
-      var hv = hsh(i2);
-      var imod = i2 & 32767, pimod = head[hv];
+    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
+    for (;i + 2 < s; ++i) {
+      var hv = hsh(i);
+      var imod = i & 32767, pimod = head[hv];
       prev[imod] = pimod;
       head[hv] = imod;
-      if (wi <= i2) {
-        var rem = s - i2;
+      if (wi <= i) {
+        var rem = s - i;
         if ((lc_1 > 7000 || li > 24576) && (rem > 423 || !lst)) {
-          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i2 - bs, pos);
-          li = lc_1 = eb = 0, bs = i2;
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
+          li = lc_1 = eb = 0, bs = i;
           for (var j = 0;j < 286; ++j)
             lf[j] = 0;
           for (var j = 0;j < 30; ++j)
             df[j] = 0;
         }
         var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
-        if (rem > 2 && hv == hsh(i2 - dif)) {
+        if (rem > 2 && hv == hsh(i - dif)) {
           var maxn = Math.min(n, rem) - 1;
-          var maxd = Math.min(32767, i2);
+          var maxd = Math.min(32767, i);
           var ml = Math.min(258, rem);
           while (dif <= maxd && --ch_1 && imod != pimod) {
-            if (dat[i2 + l] == dat[i2 + l - dif]) {
+            if (dat[i + l] == dat[i + l - dif]) {
               var nl = 0;
-              for (;nl < ml && dat[i2 + nl] == dat[i2 + nl - dif]; ++nl)
+              for (;nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
                 ;
               if (nl > l) {
                 l = nl, d = dif;
@@ -3554,7 +3583,7 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
                 var mmd = Math.min(dif, nl - 2);
                 var md = 0;
                 for (var j = 0;j < mmd; ++j) {
-                  var ti = i2 - dif + j & 32767;
+                  var ti = i - dif + j & 32767;
                   var pti = prev[ti];
                   var cd = ti - pti & 32767;
                   if (cd > md)
@@ -3572,32 +3601,32 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
           eb += fleb[lin] + fdeb[din];
           ++lf[257 + lin];
           ++df[din];
-          wi = i2 + l;
+          wi = i + l;
           ++lc_1;
         } else {
-          syms[li++] = dat[i2];
-          ++lf[dat[i2]];
+          syms[li++] = dat[i];
+          ++lf[dat[i]];
         }
       }
     }
-    for (i2 = Math.max(i2, wi);i2 < s; ++i2) {
-      syms[li++] = dat[i2];
-      ++lf[dat[i2]];
+    for (i = Math.max(i, wi);i < s; ++i) {
+      syms[li++] = dat[i];
+      ++lf[dat[i]];
     }
-    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i2 - bs, pos);
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
     if (!lst) {
       st.r = pos & 7 | w[pos / 8 | 0] << 3;
       pos -= 7;
-      st.h = head, st.p = prev, st.i = i2, st.w = wi;
+      st.h = head, st.p = prev, st.i = i, st.w = wi;
     }
   } else {
-    for (var i2 = st.w || 0;i2 < s + lst; i2 += 65535) {
-      var e = i2 + 65535;
+    for (var i = st.w || 0;i < s + lst; i += 65535) {
+      var e = i + 65535;
       if (e >= s) {
         w[pos / 8 | 0] = lst;
         e = s;
       }
-      pos = wfblk(w, pos + 1, dat.subarray(i2, e));
+      pos = wfblk(w, pos + 1, dat.subarray(i, e));
     }
     st.i = s;
   }
@@ -3605,11 +3634,11 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
 };
 var crct = /* @__PURE__ */ function() {
   var t = new Int32Array(256);
-  for (var i2 = 0;i2 < 256; ++i2) {
-    var c = i2, k = 9;
+  for (var i = 0;i < 256; ++i) {
+    var c = i, k = 9;
     while (--k)
       c = (c & 1 && -306674912) ^ c >>> 1;
-    t[i2] = c;
+    t[i] = c;
   }
   return t;
 }();
@@ -3618,8 +3647,8 @@ var crc = function() {
   return {
     p: function(d) {
       var cr = c;
-      for (var i2 = 0;i2 < d.length; ++i2)
-        cr = crct[cr & 255 ^ d[i2]] ^ cr >>> 8;
+      for (var i = 0;i < d.length; ++i)
+        cr = crct[cr & 255 ^ d[i]] ^ cr >>> 8;
       c = cr;
     },
     d: function() {
@@ -3679,8 +3708,8 @@ try {
 function strToU8(str, latin1) {
   if (latin1) {
     var ar_1 = new u8(str.length);
-    for (var i2 = 0;i2 < str.length; ++i2)
-      ar_1[i2] = str.charCodeAt(i2);
+    for (var i = 0;i < str.length; ++i)
+      ar_1[i] = str.charCodeAt(i);
     return ar_1;
   }
   if (te)
@@ -3691,19 +3720,19 @@ function strToU8(str, latin1) {
   var w = function(v) {
     ar[ai++] = v;
   };
-  for (var i2 = 0;i2 < l; ++i2) {
+  for (var i = 0;i < l; ++i) {
     if (ai + 5 > ar.length) {
-      var n = new u8(ai + 8 + (l - i2 << 1));
+      var n = new u8(ai + 8 + (l - i << 1));
       n.set(ar);
       ar = n;
     }
-    var c = str.charCodeAt(i2);
+    var c = str.charCodeAt(i);
     if (c < 128 || latin1)
       w(c);
     else if (c < 2048)
       w(192 | c >> 6), w(128 | c & 63);
     else if (c > 55295 && c < 57344)
-      c = 65536 + (c & 1023 << 10) | str.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+      c = 65536 + (c & 1023 << 10) | str.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
     else
       w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
   }
@@ -3722,7 +3751,7 @@ var exfl = function(ex) {
   return le;
 };
 var wzh = function(d, b, f, fn, u, c, ce, co) {
-  var fl2 = fn.length, ex = f.extra, col = co && co.length;
+  var fl = fn.length, ex = f.extra, col = co && co.length;
   var exl = exfl(ex);
   wbytes(d, b, ce != null ? 33639248 : 67324752), b += 4;
   if (ce != null)
@@ -3739,7 +3768,7 @@ var wzh = function(d, b, f, fn, u, c, ce, co) {
     wbytes(d, b + 4, c < 0 ? -c - 2 : c);
     wbytes(d, b + 8, f.size);
   }
-  wbytes(d, b + 12, fl2);
+  wbytes(d, b + 12, fl);
   wbytes(d, b + 14, exl), b += 16;
   if (ce != null) {
     wbytes(d, b, col);
@@ -3747,7 +3776,7 @@ var wzh = function(d, b, f, fn, u, c, ce, co) {
     wbytes(d, b + 10, ce), b += 14;
   }
   d.set(fn, b);
-  b += fl2;
+  b += fl;
   if (exl) {
     for (var k in ex) {
       var exf = ex[k], l = exf.length;
@@ -3776,7 +3805,7 @@ function zipSync(data, opts) {
   var o = 0;
   var tot = 0;
   for (var fn in r) {
-    var _a2 = r[fn], file = _a2[0], p = _a2[1];
+    var _a = r[fn], file = _a[0], p = _a[1];
     var compression = p.level == 0 ? 0 : 8;
     var f = strToU8(fn), s = f.length;
     var com = p.comment, m = com && strToU8(com), ms = m && m.length;
@@ -3800,8 +3829,8 @@ function zipSync(data, opts) {
     tot += 76 + 2 * (s + exl) + (ms || 0) + l;
   }
   var out = new u8(tot + 22), oe = o, cdl = tot - o;
-  for (var i2 = 0;i2 < files.length; ++i2) {
-    var f = files[i2];
+  for (var i = 0;i < files.length; ++i) {
+    var f = files[i];
     wzh(out, f.o, f, f.f, f.u, f.c.length);
     var badd = 30 + f.f.length + exfl(f.extra);
     out.set(f.c, f.o + badd);
@@ -3839,8 +3868,8 @@ function concatArrayBuffers(buf1, buf2) {
 function base64ToUint8Array(base64) {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
-  for (let i2 = 0;i2 < binary.length; i2++) {
-    bytes[i2] = binary.charCodeAt(i2);
+  for (let i = 0;i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
 }
@@ -4045,12 +4074,12 @@ async function doClipsBypass(file) {
   modifiedFile && (file.clip = clipData);
   return file;
 }
-function genericErrorHandler(err2, currentFile = undefined) {
+function genericErrorHandler(err, currentFile = undefined) {
   BetterDiscord.UI.showToast("Something went wrong. See console for details.", {
     type: "error",
     forceShow: true
   });
-  BetterDiscord.Logger.error(err2);
+  BetterDiscord.Logger.error(err);
   if (currentFile) {
     BetterDiscord.Logger.info("Current file information for debugging:", currentFile);
     BetterDiscord.Logger.info(`File Type: "${currentFile?.file?.type}"`);
@@ -4060,7 +4089,7 @@ var clipsBypass_default = {
   name: "Clips Bypass",
   description: "Modify files to be sendable as a clip, changing the file upload limit to 100MB.",
   ids: undefined,
-  waitFor: [(x2) => x2.addFiles],
+  waitFor: [(x) => x.addFiles],
   apply(finale, patcher) {
     patcher.instead(finale.modules[0], "addFiles", async (_, [args], originalFunction) => {
       const { useClipBypass, useAudioClipBypass, zipClip } = SettingsStore_default.getAll();
@@ -4078,8 +4107,8 @@ var clipsBypass_default = {
       args.files = await Promise.all(args.files.map(async (currentFile) => {
         try {
           currentFile = await doClipsBypass(currentFile) ?? currentFile;
-        } catch (err2) {
-          genericErrorHandler(err2, currentFile);
+        } catch (err) {
+          genericErrorHandler(err, currentFile);
         }
         return currentFile;
       }));
@@ -4091,16 +4120,16 @@ var clipsBypass_default = {
 // src/patches/modules/_sendMessage.ts
 var { StickersStore, SoundboardStore, EmojiStore } = BetterDiscord.Webpack.Stores;
 var StickerTypeToExtension;
-((StickerTypeToExtension2) => {
-  StickerTypeToExtension2[StickerTypeToExtension2[".png"] = 1] = ".png";
-  StickerTypeToExtension2[StickerTypeToExtension2[".png"] = 2] = ".png";
-  StickerTypeToExtension2[StickerTypeToExtension2[".json"] = 3] = ".json";
-  StickerTypeToExtension2[StickerTypeToExtension2[".gif"] = 4] = ".gif";
+((StickerTypeToExtension) => {
+  StickerTypeToExtension[StickerTypeToExtension[".png"] = 1] = ".png";
+  StickerTypeToExtension[StickerTypeToExtension[".png"] = 2] = ".png";
+  StickerTypeToExtension[StickerTypeToExtension[".json"] = 3] = ".json";
+  StickerTypeToExtension[StickerTypeToExtension[".gif"] = 4] = ".gif";
 })(StickerTypeToExtension ||= {});
 var CloudUploader = BetterDiscord.Webpack.getByPrototypeKeys("uploadFileToCloud", {
   searchExports: true
 });
-async function downloadAndUploadUrls(filesToDownload, channelId, msg, extraData, send2, numFilesInMessage = 1, alwaysSendInNewMessage = false) {
+async function downloadAndUploadUrls(filesToDownload, channelId, msg, extraData, send, numFilesInMessage = 1, alwaysSendInNewMessage = false) {
   if (!filesToDownload.length)
     return;
   const preexisting = extraData.attachmentsToUpload ?? [];
@@ -4116,15 +4145,15 @@ async function downloadAndUploadUrls(filesToDownload, channelId, msg, extraData,
     }, channelId, false, 0);
   }));
   if (preexisting.length || alwaysSendInNewMessage) {
-    await send2(channelId, msg, extraData);
+    await send(channelId, msg, extraData);
   } else {
     extraData.attachmentsToUpload = uploads.splice(0, numFilesInMessage);
-    await send2(channelId, msg, extraData);
+    await send(channelId, msg, extraData);
   }
   extraData.attachmentsToUpload = [];
   msg.content = "";
   while (uploads.length) {
-    await send2(channelId, { content: "" }, { attachmentsToUpload: uploads.splice(0, numFilesInMessage) });
+    await send(channelId, { content: "" }, { attachmentsToUpload: uploads.splice(0, numFilesInMessage) });
   }
 }
 var SOUNDMOJI_REGEX = /<sound:\d+:\d+>/g;
@@ -4132,11 +4161,11 @@ var _sendMessage_default = {
   name: "Send Message",
   description: "Upload emoji, soundmoji, stickers, and insta-clips.",
   ids: undefined,
-  waitFor: [(x2) => x2._sendMessage],
+  waitFor: [(x) => x._sendMessage],
   apply(finale, patcher) {
-    patcher.instead(finale.modules[0], "_sendMessage", async (_, [channelId, msg, extraData], send2) => {
+    patcher.instead(finale.modules[0], "_sendMessage", async (_, [channelId, msg, extraData], send) => {
       if (extraData.poll || extraData.activityAction || msg.location === "forwarding")
-        return send2.apply(_, [channelId, msg, extraData]);
+        return send.apply(_, [channelId, msg, extraData]);
       const emojiBypassType = SettingsStore_default.get("emojiBypassType");
       const {
         zipClip,
@@ -4147,8 +4176,8 @@ var _sendMessage_default = {
         emojiBypass
       } = SettingsStore_default.getAll();
       let urlsToUpload = [];
-      for (let i2 = 0;i2 < msg.validNonShortcutEmojis?.length; i2++) {
-        const emoji = msg.validNonShortcutEmojis[i2];
+      for (let i = 0;i < msg.validNonShortcutEmojis?.length; i++) {
+        const emoji = msg.validNonShortcutEmojis[i];
         if (!emojiBypass)
           break;
         if (shouldSkipEmojiBypass(emoji, channelId))
@@ -4169,10 +4198,10 @@ var _sendMessage_default = {
             break;
           case 1:
           case 3:
-            msg.content = msg.content.replace(emojiString, `[${emoji.name}](${emojiUrl}&${i2})`);
+            msg.content = msg.content.replace(emojiString, `[${emoji.name}](${emojiUrl}&${i})`);
             break;
           case 2:
-            msg.content = msg.content.replace(emojiString, `${emojiUrl}&${i2}`);
+            msg.content = msg.content.replace(emojiString, `${emojiUrl}&${i}`);
             break;
         }
       }
@@ -4195,16 +4224,16 @@ var _sendMessage_default = {
       if (soundmojiEnabled) {
         const SOUNDBOARD_PREFIX = "https://cdn.discordapp.com/soundboard-sounds/";
         const soundmojiStrings = msg.content.match(SOUNDMOJI_REGEX);
-        const soundmojiObjects = soundmojiStrings?.map?.((x2) => SoundboardStore.getSoundById(x2?.split?.(":")?.[2]?.slice?.(0, -1)));
-        soundmojiObjects?.forEach?.((x2) => soundmojiUrls.push({
-          url: SOUNDBOARD_PREFIX + x2.soundId,
-          filename: x2.name + ".ogg"
+        const soundmojiObjects = soundmojiStrings?.map?.((x) => SoundboardStore.getSoundById(x?.split?.(":")?.[2]?.slice?.(0, -1)));
+        soundmojiObjects?.forEach?.((x) => soundmojiUrls.push({
+          url: SOUNDBOARD_PREFIX + x.soundId,
+          filename: x.name + ".ogg"
         }));
-        for (let i2 = 0;i2 < soundmojiObjects?.length; i2++) {
-          const sound = soundmojiObjects[i2];
+        for (let i = 0;i < soundmojiObjects?.length; i++) {
+          const sound = soundmojiObjects[i];
           if (!sound)
             continue;
-          const soundmojiString = soundmojiStrings[i2];
+          const soundmojiString = soundmojiStrings[i];
           !sound.emojiId && sound.emojiName && (msg.content = msg.content.replace(soundmojiString, `( ${sound.emojiName} ${sound.name} )`));
           if (sound?.emojiId) {
             let emoji = EmojiStore.getCustomEmojiById(sound.emojiId);
@@ -4222,11 +4251,11 @@ var _sendMessage_default = {
         }));
       }
       if (urlsToUpload?.length > 0)
-        downloadAndUploadUrls(urlsToUpload, channelId, msg, extraData, send2, 1, false);
+        downloadAndUploadUrls(urlsToUpload, channelId, msg, extraData, send, 1, false);
       if (soundmojiUrls?.length > 0)
-        downloadAndUploadUrls(soundmojiUrls, channelId, msg, extraData, send2, 10, true);
+        downloadAndUploadUrls(soundmojiUrls, channelId, msg, extraData, send, 10, true);
       if (!urlsToUpload.length && !soundmojiUrls.length)
-        send2(channelId, msg, extraData);
+        send(channelId, msg, extraData);
     });
   }
 };
@@ -4241,7 +4270,7 @@ var unlockEmojis_default = {
       "isEmojiDisabled",
       "isEmojiFiltered",
       "isEmojiPremiumLocked"
-    ].map((x2) => patcher.instead(finale.modules[0], x2, (_, args, callback) => {
+    ].map((x) => patcher.instead(finale.modules[0], x, (_, args, callback) => {
       const emojiBypassEnabled = SettingsStore_default.get("emojiBypass");
       if (emojiBypassEnabled)
         return false;
@@ -4261,7 +4290,7 @@ var unlockEmojis_default = {
 var getUserBannerURL_default = {
   name: "getUserBannerURL",
   description: "Force animate the user banner URL",
-  waitFor: [(x2) => x2.getEmojiURL],
+  waitFor: [(x) => x.getEmojiURL],
   apply(finale, patcher) {
     const AvatarDefaults = finale.modules[0];
     patcher.before(AvatarDefaults, "getUserBannerURL", (_, args) => {
@@ -4283,12 +4312,12 @@ var appIcons_default = {
       id: SettingsStore_default.get("appIcon")
     });
     const AppIcon = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("M19.73 4.87a18.2"), {
-      render: (x2) => x2
+      render: (x) => x
     });
     const CustomAppIcon = BetterDiscord.Webpack.getByStrings(".iconSource,width:");
     patcher.instead(AppIcon, "render", (_, [args], callback) => {
-      const appIconsEnabled2 = SettingsStore_default.get("unlockAppIcons");
-      if (!appIconsEnabled2)
+      const appIconsEnabled = SettingsStore_default.get("unlockAppIcons");
+      if (!appIconsEnabled)
         return callback(args);
       const desktopIcon = AppIconPersistedStoreState.getCurrentDesktopIcon();
       if (desktopIcon == "AppIcon" || SelectedGuildStore3.getGuildId() == undefined) {
@@ -4387,7 +4416,7 @@ var gifPickerContext_default = {
 };
 // src/patches/modules/videoCodecs.ts
 var streamSettingsMod = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("getCodecOptions"), {
-  Connection: (x2) => x2?.prototype?.getCodecOptions
+  Connection: (x) => x?.prototype?.getCodecOptions
 }, { mapDeclarations: true });
 var videoCodecs_default = {
   name: "Video Codec",
@@ -4402,8 +4431,8 @@ var videoCodecs_default = {
 };
 // src/patches/modules/maxFileSize.ts
 var MaxFileSizeMod = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource('klass:"photoshop"'), {
-  getMaxFileSize: (x2) => x2.toString().includes("getUserMaxFileSize"),
-  exceedsMessageSizeLimit: (x2) => x2.toString().includes("Array.from(", ".size>")
+  getMaxFileSize: (x) => x.toString().includes("getUserMaxFileSize"),
+  exceedsMessageSizeLimit: (x) => x.toString().includes("Array.from(", ".size>")
 });
 var maxFileSize_default = {
   name: "File Size",
@@ -4489,7 +4518,7 @@ var sharpenStreams_default = {
     BetterDiscord.Webpack.Filters.bySource("backgroundKey", "onForceIdle")
   ],
   apply(finale, patcher) {
-    const mod = Object.values(finale.modules[0]).find((x2) => x2.type);
+    const mod = Object.values(finale.modules[0]).find((x) => x.type);
     patcher.after(mod, "type", (_, [args], ret) => {
       if (!SettingsStore_default.get("sharpenStreams"))
         return;
@@ -4500,7 +4529,7 @@ var sharpenStreams_default = {
         filter: `url(#yabd-svgSharpen-${args.userId})`
       });
     });
-    const pipPlayerMod = getKey(finale.modules[1], (x2) => x2?.toString?.()?.includes?.("backgroundKey"));
+    const pipPlayerMod = getKey(finale.modules[1], (x) => x?.toString?.()?.includes?.("backgroundKey"));
     patcher.after(pipPlayerMod?.module, pipPlayerMod?.key, (_, [args], ret) => {
       if (!SettingsStore_default.get("sharpenStreams"))
         return;
@@ -4516,7 +4545,7 @@ var sharpenStreams_default = {
 };
 // src/patches/modules/unlockStickers.ts
 var stickerSendability = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("SENDABLE_WITH_BOOSTED_GUILD", "canUseCustomStickersEverywhere", "getSelfMember"), {
-  getStickerSendability: (x2) => x2.toString().includes("canUseCustomStickersEverywhere")
+  getStickerSendability: (x) => x.toString().includes("canUseCustomStickersEverywhere")
 });
 var unlockStickers_default = {
   name: "Unlock Stickers",
@@ -4543,8 +4572,8 @@ var renderMessage_default = {
     patcher.before(mod, "type", (_, [args]) => {
       if (!SettingsStore_default.get("fakeInlineVencordEmotes"))
         return;
-      for (let i2 = 0;i2 < args.content.length; i2++) {
-        let contentItem = args.content[i2];
+      for (let i = 0;i < args.content.length; i++) {
+        let contentItem = args.content[i];
         if (!contentItem?.props?.title || !contentItem?.props?.href?.startsWith(EMOJI_PREFIX) || contentItem?.props?.href === contentItem?.props?.title)
           continue;
         const emojiName = contentItem.props?.children[0]?.props?.children ? contentItem.props?.children[0]?.props?.children : "unknownEmoji";
@@ -4561,7 +4590,7 @@ var renderMessage_default = {
           messageId: args.message.id,
           enableClick: true
         });
-        args.content[i2] = emojiElem;
+        args.content[i] = emojiElem;
       }
     });
   }
@@ -4574,7 +4603,7 @@ var renderMessageEmbeds_default = {
   ids: undefined,
   waitFor: [BetterDiscord.Webpack.Filters.bySource("renderEmbeds", "renderSuppressEmbeds")],
   mangled: {
-    renderEmbeds: (x2) => x2?.toString?.().includes?.("renderSuppressEmbeds")
+    renderEmbeds: (x) => x?.toString?.().includes?.("renderSuppressEmbeds")
   },
   apply(finale, patcher) {
     patcher.before(finale.mangled, "renderEmbeds", (_, [args]) => {
@@ -4582,11 +4611,11 @@ var renderMessageEmbeds_default = {
         return;
       const message = args?.message;
       let embeds = message?.embeds;
-      for (let i2 = 0;i2 < embeds?.length; i2++) {
-        const embed = embeds[i2];
+      for (let i = 0;i < embeds?.length; i++) {
+        const embed = embeds[i];
         if (!embed?.url || !embed?.url?.startsWith(EMOJI_PREFIX) || message.content.replace(EMOJI_HYPERLINK_REGEX, "").trim() == "" || !args.message.content.includes(`](${embed.url})`))
           continue;
-        delete embeds[i2];
+        delete embeds[i];
       }
       message.embeds = embeds.filter(Boolean);
     });
@@ -4598,7 +4627,7 @@ var editMessage_default = {
   name: "Edit Message",
   description: "Replaces emoji URLs and hyperlinks with emoji string when starting editing, and performs emoji bypass when finished editing.",
   ids: undefined,
-  waitFor: [(x2) => x2._sendMessage],
+  waitFor: [(x) => x._sendMessage],
   apply(finale, patcher) {
     patcher.before(finale.modules[0], "editMessage", (_, [channelId, msgId, msg]) => {
       const emojiBypassEnabled = SettingsStore_default.get("emojiBypass");
@@ -4609,8 +4638,8 @@ var editMessage_default = {
       if (!editMessageWithEmoji)
         return;
       let matches = msg.content.match(EMOJI_STRING_REGEX);
-      for (let i2 = 0;i2 < matches?.length; i2++) {
-        const emojiString = matches[i2];
+      for (let i = 0;i < matches?.length; i++) {
+        const emojiString = matches[i];
         let emojiId = emojiString.replace("<", "").replace(">", "").split(":")[2];
         const emoji = EmojiStore2.getCustomEmojiById(emojiId);
         if (shouldSkipEmojiBypass(emoji, channelId))
@@ -4621,10 +4650,10 @@ var editMessage_default = {
           case 0:
           case 1:
           case 3:
-            msg.content = msg.content.replace(emojiString, `[${emoji.name}](${emojiUrl}&${i2})`);
+            msg.content = msg.content.replace(emojiString, `[${emoji.name}](${emojiUrl}&${i})`);
             break;
           case 2:
-            msg.content = msg.content.replace(emojiString, `${emojiUrl}&${i2}`);
+            msg.content = msg.content.replace(emojiString, `${emojiUrl}&${i}`);
             break;
         }
       }
@@ -4644,8 +4673,9 @@ var editMessage_default = {
   }
 };
 // src/patches/modules/clientThemes.tsx
+var { UserStore: UserStore4 } = BetterDiscord.Webpack.Stores;
 var CustomUserThemeState = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("setColors", "setChassisMixAmount", "setGradientAngle", "setAll", "colors:[],"), {
-  state: (x2) => x2?.setState
+  state: (x) => x?.setState
 });
 var ThemeEnum = {
   DARK: "dark",
@@ -4653,27 +4683,168 @@ var ThemeEnum = {
   MIDNIGHT: "midnight",
   DARKER: "darker"
 };
+var ThemeProto = {
+  UNSET: 0,
+  DARK: 1,
+  LIGHT: 2,
+  DARKER: 3,
+  MIDNIGHT: 4
+};
+var ThemeStringToProto = {
+  dark: ThemeProto.DARK,
+  light: ThemeProto.LIGHT,
+  darker: ThemeProto.DARKER,
+  midnight: ThemeProto.MIDNIGHT
+};
+var ThemeProtoToString = {
+  [ThemeProto.DARK]: ThemeEnum.DARK,
+  [ThemeProto.LIGHT]: ThemeEnum.LIGHT,
+  [ThemeProto.DARKER]: ThemeEnum.DARKER,
+  [ThemeProto.MIDNIGHT]: ThemeEnum.MIDNIGHT
+};
+var originalIsPreviewGetter = null;
+function searchProtoClassField(localName, protoClass) {
+  const field = protoClass?.fields?.find((f) => f.localName === localName);
+  if (!field)
+    return;
+  const fieldGetter = Object.values(field).find((value) => typeof value === "function");
+  return fieldGetter?.();
+}
+function getPreloadedUserSettingsActionCreators() {
+  return BetterDiscord.Webpack.getModule((m) => m?.ProtoClass?.typeName?.endsWith?.(".PreloadedUserSettings"));
+}
+function getBinaryReadOptions() {
+  return BetterDiscord.Webpack.getByKeys?.("readerFactory") ?? BetterDiscord.Webpack.getModule(BetterDiscord.Webpack.Filters.byKeys("readerFactory"));
+}
+function getUserSettingsProtoStore() {
+  return BetterDiscord.Webpack.Stores?.UserSettingsProtoStore ?? BetterDiscord.Webpack.getStore?.("UserSettingsProtoStore") ?? BetterDiscord.Webpack.getModule(BetterDiscord.Webpack.Filters.byStoreName("UserSettingsProtoStore"));
+}
+function getClientThemesBackgroundStore() {
+  return BetterDiscord.Webpack.Stores?.ClientThemesBackgroundStore ?? BetterDiscord.Webpack.getStore?.("ClientThemesBackgroundStore") ?? BetterDiscord.Webpack.getModule(BetterDiscord.Webpack.Filters.byStoreName("ClientThemesBackgroundStore"));
+}
+function getAppearanceCreators() {
+  const Preloaded = getPreloadedUserSettingsActionCreators();
+  if (!Preloaded?.ProtoClass)
+    return null;
+  const Appearance = searchProtoClassField("appearance", Preloaded.ProtoClass);
+  const ClientTheme = Appearance ? searchProtoClassField("clientThemeSettings", Appearance) : null;
+  return { Preloaded, Appearance, ClientTheme };
+}
+function normalizeThemeToProto(theme) {
+  if (typeof theme === "number" && theme in ThemeProtoToString)
+    return theme;
+  if (typeof theme === "string" && theme in ThemeStringToProto)
+    return ThemeStringToProto[theme];
+  return ThemeProto.DARK;
+}
+function normalizeThemeToString(theme) {
+  if (typeof theme === "string" && Object.values(ThemeEnum).includes(theme))
+    return theme;
+  if (typeof theme === "number" && theme in ThemeProtoToString)
+    return ThemeProtoToString[theme];
+  return ThemeEnum.DARK;
+}
+function buildClientThemeSettings(ClientTheme, gradientPresetId, custom) {
+  if (custom) {
+    return ClientTheme.create({
+      customUserThemeSettings: {
+        colors: custom.colors,
+        gradientAngle: custom.gradientAngle,
+        baseMix: custom.baseMix ?? custom.chassisMixAmount,
+        gradientColorStops: custom.gradientColorStops
+      }
+    });
+  }
+  if (gradientPresetId >= 0) {
+    return ClientTheme.create({
+      backgroundGradientPresetId: {
+        value: gradientPresetId
+      }
+    });
+  }
+  return;
+}
+function applyLocalProtoTheme(opts) {
+  const creators = getAppearanceCreators();
+  const BINARY_READ_OPTIONS = getBinaryReadOptions();
+  const gradientPresetId = opts.backgroundGradientPresetId ?? -1;
+  if (!creators?.Preloaded || !creators.Appearance || !creators.ClientTheme || !BINARY_READ_OPTIONS) {
+    BetterDiscord.Logger.warn("[clientThemes] Proto action creators unavailable; falling back to gradient dispatch only.");
+    if (gradientPresetId >= 0) {
+      GlobalModules.Dispatcher.dispatch({
+        type: "UPDATE_BACKGROUND_GRADIENT_PRESET",
+        presetId: gradientPresetId
+      });
+    }
+    return false;
+  }
+  const { Preloaded, Appearance, ClientTheme } = creators;
+  const themeProto = normalizeThemeToProto(opts.theme);
+  const currentAppearanceSettings = Preloaded.getCurrentValue?.()?.appearance;
+  const newAppearanceProto = currentAppearanceSettings != null ? Appearance.fromBinary(Appearance.toBinary(currentAppearanceSettings), BINARY_READ_OPTIONS) : Appearance.create();
+  newAppearanceProto.theme = themeProto;
+  const clientThemeSettings = buildClientThemeSettings(ClientTheme, gradientPresetId, opts.custom);
+  if (clientThemeSettings) {
+    newAppearanceProto.clientThemeSettings ??= clientThemeSettings;
+    if (opts.custom) {
+      newAppearanceProto.clientThemeSettings.customUserThemeSettings = clientThemeSettings.customUserThemeSettings;
+      newAppearanceProto.clientThemeSettings.backgroundGradientPresetId = undefined;
+    } else if (gradientPresetId >= 0) {
+      newAppearanceProto.clientThemeSettings.backgroundGradientPresetId = clientThemeSettings.backgroundGradientPresetId;
+      newAppearanceProto.clientThemeSettings.customUserThemeSettings = undefined;
+    }
+  } else {
+    newAppearanceProto.clientThemeSettings = undefined;
+  }
+  const proto = Preloaded.ProtoClass.create();
+  proto.appearance = newAppearanceProto;
+  GlobalModules.Dispatcher.dispatch({
+    type: "USER_SETTINGS_PROTO_UPDATE",
+    local: true,
+    partial: true,
+    settings: {
+      type: 1,
+      proto
+    }
+  });
+  if (gradientPresetId >= 0 && !opts.custom) {
+    GlobalModules.Dispatcher.dispatch({
+      type: "UPDATE_BACKGROUND_GRADIENT_PRESET",
+      presetId: gradientPresetId
+    });
+  }
+  return true;
+}
 function applySavedClientTheme() {
   const customUserThemeSettings = SettingsStore_default.get("customUserThemeSettings");
   const gradientPresetId = SettingsStore_default.get("lastGradientSettingStore");
-  if (customUserThemeSettings.custom) {
-    CustomUserThemeState.state.getState().setAll({
-      colors: customUserThemeSettings.custom?.colors,
-      chassisMixAmount: customUserThemeSettings.custom?.baseMix,
-      gradientAngle: customUserThemeSettings.custom?.gradientAngle
-    });
+  if (customUserThemeSettings?.custom) {
+    try {
+      CustomUserThemeState?.state?.getState?.()?.setAll?.({
+        colors: customUserThemeSettings.custom?.colors,
+        chassisMixAmount: customUserThemeSettings.custom?.baseMix,
+        gradientAngle: customUserThemeSettings.custom?.gradientAngle
+      });
+    } catch {}
   } else {
-    CustomUserThemeState.state.setState(CustomUserThemeState.state.getInitialState());
+    try {
+      CustomUserThemeState?.state?.setState?.(CustomUserThemeState.state.getInitialState());
+    } catch {}
   }
-  const isSystem = customUserThemeSettings.theme === "system";
-  const theme = !isSystem && Object.values(ThemeEnum).includes(customUserThemeSettings.theme) ? customUserThemeSettings.theme : ThemeEnum.DARK;
+  const isSystem = customUserThemeSettings?.theme === "system";
+  const theme = !isSystem && Object.values(ThemeEnum).includes(customUserThemeSettings?.theme) ? customUserThemeSettings.theme : ThemeEnum.DARK;
+  applyLocalProtoTheme({
+    backgroundGradientPresetId: gradientPresetId,
+    theme,
+    custom: customUserThemeSettings?.custom || undefined
+  });
   GlobalModules.Dispatcher.dispatch({
     type: "SELECTIVELY_SYNCED_USER_SETTINGS_UPDATE",
     changes: {
       appearance: {
         shouldSync: false,
         settings: {
-          clientThemeSettings: customUserThemeSettings.custom ? customUserThemeSettings.custom : gradientPresetId > -1 ? { backgroundGradientPresetId: gradientPresetId } : null,
+          clientThemeSettings: customUserThemeSettings?.custom ? customUserThemeSettings.custom : gradientPresetId > -1 ? { backgroundGradientPresetId: gradientPresetId } : null,
           theme,
           useSystemTheme: isSystem ? 2 : 1,
           developerMode: true
@@ -4681,34 +4852,203 @@ function applySavedClientTheme() {
       }
     }
   });
-  if (gradientPresetId >= 0) {
-    GlobalModules.Dispatcher.dispatch({
-      type: "UPDATE_BACKGROUND_GRADIENT_PRESET",
-      presetId: gradientPresetId
-    });
+}
+function persistThemeSelection(args) {
+  const custom = args?.customUserThemeSettings ? args.customUserThemeSettings : false;
+  const theme = normalizeThemeToString(args?.theme);
+  SettingsStore_default.set("customUserThemeSettings", {
+    custom,
+    theme
+  });
+  SettingsStore_default.set("lastGradientSettingStore", args?.backgroundGradientPresetId >= 0 ? args.backgroundGradientPresetId : -1);
+}
+function handleSaveClientTheme(args, originalFunction, thisArg) {
+  if (!SettingsStore_default.get("clientThemes")) {
+    return originalFunction.apply(thisArg, [args]);
   }
+  persistThemeSelection(args);
+  const premiumType = UserStore4?.getCurrentUser?.()?.premiumType ?? 0;
+  if (premiumType === 2) {
+    return originalFunction.apply(thisArg, [args]);
+  }
+  applyLocalProtoTheme({
+    backgroundGradientPresetId: args?.backgroundGradientPresetId,
+    theme: args?.theme,
+    custom: args?.customUserThemeSettings || undefined
+  });
+  if (args?.customUserThemeSettings) {
+    try {
+      CustomUserThemeState?.state?.getState?.()?.setAll?.({
+        colors: args.customUserThemeSettings?.colors,
+        chassisMixAmount: args.customUserThemeSettings?.baseMix ?? args.customUserThemeSettings?.chassisMixAmount,
+        gradientAngle: args.customUserThemeSettings?.gradientAngle
+      });
+    } catch {}
+  }
+}
+function handleProtoChange(proto, user) {
+  try {
+    if (!SettingsStore_default.get("clientThemes"))
+      return;
+    if (proto == null || typeof proto === "string")
+      return;
+    const premiumType = user?.premium_type ?? UserStore4?.getCurrentUser?.()?.premiumType ?? 0;
+    if (premiumType === 2)
+      return;
+    const creators = getAppearanceCreators();
+    if (!creators?.Appearance)
+      return;
+    const gradientPresetId = SettingsStore_default.get("lastGradientSettingStore");
+    const customUserThemeSettings = SettingsStore_default.get("customUserThemeSettings");
+    const hasCustom = !!customUserThemeSettings?.custom;
+    if (gradientPresetId < 0 && !hasCustom)
+      return;
+    proto.appearance ??= creators.Appearance.create();
+    const UserSettingsProtoStore = getUserSettingsProtoStore();
+    const storeAppearance = UserSettingsProtoStore?.settings?.appearance;
+    const clientThemeSettings = creators.ClientTheme ? buildClientThemeSettings(creators.ClientTheme, gradientPresetId, hasCustom ? customUserThemeSettings.custom : undefined) : storeAppearance?.clientThemeSettings;
+    const theme = storeAppearance?.theme ?? normalizeThemeToProto(customUserThemeSettings?.theme ?? ThemeEnum.DARK);
+    proto.appearance = creators.Appearance.create({
+      ...proto.appearance,
+      theme,
+      clientThemeSettings
+    });
+  } catch (err) {
+    BetterDiscord.Logger.error("[clientThemes] handleProtoChange failed:", err);
+  }
+}
+function isSaveClientThemeFn(value) {
+  if (typeof value !== "function")
+    return false;
+  const src = value.toString?.() ?? "";
+  return src.includes("backgroundGradientPresetId") && src.includes("customUserThemeSettings") && (src.includes("SELECTIVELY_SYNCED_USER_SETTINGS_UPDATE") || src.includes("updateAsync"));
+}
+function patchIsPreviewGetter() {
+  if (originalIsPreviewGetter)
+    return true;
+  const store = getClientThemesBackgroundStore();
+  if (!store) {
+    BetterDiscord.Logger.warn("[clientThemes] ClientThemesBackgroundStore not found");
+    return false;
+  }
+  const proto = Object.getPrototypeOf(store);
+  const desc = Object.getOwnPropertyDescriptor(proto, "isPreview");
+  if (!desc?.get) {
+    BetterDiscord.Logger.warn("[clientThemes] isPreview getter not found on store prototype");
+    return false;
+  }
+  originalIsPreviewGetter = desc.get;
+  Object.defineProperty(proto, "isPreview", {
+    configurable: true,
+    enumerable: desc.enumerable,
+    get() {
+      if (SettingsStore_default.get("clientThemes"))
+        return false;
+      return originalIsPreviewGetter.call(this);
+    }
+  });
+  try {
+    store.emitChange?.();
+    UserStore4?.emitChange?.();
+  } catch {}
+  return true;
+}
+function restoreIsPreviewGetter() {
+  if (!originalIsPreviewGetter)
+    return;
+  const store = getClientThemesBackgroundStore();
+  if (!store)
+    return;
+  const proto = Object.getPrototypeOf(store);
+  Object.defineProperty(proto, "isPreview", {
+    configurable: true,
+    enumerable: true,
+    get: originalIsPreviewGetter
+  });
+  originalIsPreviewGetter = null;
+}
+function patchSaveClientTheme(patcher) {
+  const withKey = BetterDiscord.Webpack.getWithKey?.(isSaveClientThemeFn, {
+    searchExports: true
+  });
+  if (Array.isArray(withKey) && withKey[0] && withKey[1]) {
+    const [mod, key] = withKey;
+    patcher.instead(mod, key, (_, args, original) => handleSaveClientTheme(args[0], original, _));
+    return true;
+  }
+  const mod = BetterDiscord.Webpack.getModule(BetterDiscord.Webpack.Filters.bySource("backgroundGradientPresetId", "customUserThemeSettings", "updateTheme"));
+  if (!mod)
+    return false;
+  const key = Object.keys(mod).find((k) => isSaveClientThemeFn(mod[k]));
+  if (!key)
+    return false;
+  patcher.instead(mod, key, (_, args, original) => handleSaveClientTheme(args[0], original, _));
+  return true;
 }
 var clientThemes_default = {
   name: "clientThemes",
   description: "Saves and applies gradient client themes.",
   waitFor: [
-    BetterDiscord.Webpack.Filters.bySource("changes:{appearance:{settings:{clientThemeSettings:{")
+    BetterDiscord.Webpack.Filters.byStoreName("ClientThemesBackgroundStore")
   ],
-  mangled: {
-    saveClientTheme: (x2) => x2?.toString?.()?.includes?.("SELECTIVELY_SYNCED_USER_SETTINGS_UPDATE")
-  },
   apply(finale, patcher) {
-    SettingsStore_default.get("clientThemes") && applySavedClientTheme();
-    patcher.instead(finale.mangled, "saveClientTheme", (_, [args], originalFunction) => {
-      if (!SettingsStore_default.get("clientThemes"))
-        return originalFunction.apply(_, [args]);
-      SettingsStore_default.set("customUserThemeSettings", {
-        custom: args.customUserThemeSettings ? args.customUserThemeSettings : false,
-        theme: args.theme
-      });
-      SettingsStore_default.set("lastGradientSettingStore", args.backgroundGradientPresetId >= 0 ? args.backgroundGradientPresetId : -1);
-      applySavedClientTheme();
+    if (SettingsStore_default.get("clientThemes")) {
+      patchIsPreviewGetter();
+      setTimeout(() => {
+        try {
+          applySavedClientTheme();
+        } catch (err) {
+          BetterDiscord.Logger.error("[clientThemes] startup apply failed:", err);
+        }
+      }, 0);
+    }
+    SettingsStore_default.subscribe("clientThemes", (enabled) => {
+      if (enabled) {
+        patchIsPreviewGetter();
+        UserStore4?.emitChange?.();
+      } else {
+        restoreIsPreviewGetter();
+        UserStore4?.emitChange?.();
+      }
     });
+    const savedOk = patchSaveClientTheme(patcher);
+    if (!savedOk) {
+      BetterDiscord.Logger.warn("[clientThemes] Could not locate saveClientTheme (u_); persistence may fail.");
+    }
+    if (GlobalModules.Dispatcher?.dispatch) {
+      patcher.before(GlobalModules.Dispatcher, "dispatch", (_, [action]) => {
+        if (!action || !SettingsStore_default.get("clientThemes"))
+          return;
+        if (action.type === "CONNECTION_OPEN") {
+          handleProtoChange(action.userSettingsProto, action.user);
+        }
+        if (action.type === "USER_SETTINGS_PROTO_UPDATE" && !action.local && action.settings?.proto) {
+          handleProtoChange(action.settings.proto);
+        }
+        if (action.type === "UPDATE_BACKGROUND_GRADIENT_PRESET" && action.presetId != null && action.presetId >= 0) {
+          SettingsStore_default.set("lastGradientSettingStore", action.presetId);
+          SettingsStore_default.set("customUserThemeSettings", {
+            custom: false,
+            theme: SettingsStore_default.get("customUserThemeSettings")?.theme ?? "dark"
+          });
+        }
+        if (action.type === "RESET_PREVIEW_CLIENT_THEME") {
+          const presetId = SettingsStore_default.get("lastGradientSettingStore");
+          if (presetId >= 0) {
+            setTimeout(() => {
+              try {
+                applySavedClientTheme();
+              } catch (err) {
+                BetterDiscord.Logger.error("[clientThemes] re-apply after preview reset failed:", err);
+              }
+            }, 0);
+          }
+        }
+      });
+    }
+  },
+  revert() {
+    restoreIsPreviewGetter();
   }
 };
 // src/patches/modules/userCallTileBg.ts
@@ -4721,7 +5061,7 @@ var userCallTileBg_default = {
     BetterDiscord.Webpack.Filters.bySource("getSelectedParticipant", "CHANNEL_CALL_POPOUT", "avatarDecoration", "backgroundSrc", "getAvatarURL")
   ],
   apply(finale, patcher) {
-    const mod = getKey(finale.modules[0], (x2) => x2.toString?.().includes?.("getSelectedParticipant"));
+    const mod = getKey(finale.modules[0], (x) => x.toString?.().includes?.("getSelectedParticipant"));
     patcher.after(mod?.module, mod?.key, (_, [args], ret) => {
       const bannerUrl = getBannerUrl(args.participant.id);
       const callTileBackgroundEnabled = SettingsStore_default.get("voiceTileBannerBackground");
@@ -4740,7 +5080,7 @@ var userCallTileBg_default = {
 };
 // src/patches/modules/goLiveModal.tsx
 var { React: React5, Components } = BetterDiscord;
-var { ApplicationStreamingSettingsStore, MediaEngineStore, UserStore: UserStore4 } = BetterDiscord.Webpack.Stores;
+var { ApplicationStreamingSettingsStore, MediaEngineStore, UserStore: UserStore5 } = BetterDiscord.Webpack.Stores;
 var FooterColumn = styled.div({
   display: "flex",
   flexDirection: "column",
@@ -4836,9 +5176,9 @@ function ConfigModal({ props, onClose, forceQuality }) {
     forceQuality("set_max_bitrate", { maxBitrate: data.maxBitrate });
     Object.entries(data).forEach(([key, value]) => SettingsStore_default.set(key, value));
     const connections = Array.from(MediaEngineStore.getMediaEngine()?.connections?.values?.());
-    const streamConnection = connections.filter?.((x2) => x2?.streamUserId == UserStore4.getCurrentUser().id && x2?.context == "stream").find(Boolean);
+    const streamConnection = connections.filter?.((x) => x?.streamUserId == UserStore5.getCurrentUser().id && x?.context == "stream").find(Boolean);
     streamConnection && streamConnection?.updateVideoQuality?.apply?.(streamConnection, []);
-    const audioConnection = connections.filter?.((x2) => x2?.userId == UserStore4.getCurrentUser().id && x2?.context == "default" && !x2?.streamUserId).find(Boolean);
+    const audioConnection = connections.filter?.((x) => x?.userId == UserStore5.getCurrentUser().id && x?.context == "default" && !x?.streamUserId).find(Boolean);
     audioConnection && audioConnection?.updateVideoQuality?.apply?.(audioConnection, []);
     onClose();
   }
@@ -4929,18 +5269,18 @@ var goLiveModal_default = {
       patcher.after(goLiveModule, "default", (_, [args], ret) => {
         try {
           const removeScreenshareUpsell = SettingsStore_default.get("removeScreenshareUpsell");
-          const footer = BetterDiscord.Utils.findInTree(ret, (x2) => String(x2?.className).startsWith("footer"));
+          const footer = BetterDiscord.Utils.findInTree(ret, (x) => String(x?.className).startsWith("footer"));
           if (!footer)
             return ret;
-          const footerContent = BetterDiscord.Utils.findInTree(footer, (x2) => String(x2?.className).startsWith("footerContent"));
+          const footerContent = BetterDiscord.Utils.findInTree(footer, (x) => String(x?.className).startsWith("footerContent"));
           if (!footerContent)
             return ret;
           if (removeScreenshareUpsell) {
-            footer.children = footer.children.filter((x2) => !x2?.props?.className.startsWith("upsell"));
-            footerContent.children[1] && (footerContent.children[1].props.children = footerContent.children[1].props.children.filter((x2) => !x2?.type?.toString?.()?.includes("pill")));
+            footer.children = footer.children.filter((x) => !x?.props?.className.startsWith("upsell"));
+            footerContent.children[1] && (footerContent.children[1].props.children = footerContent.children[1].props.children.filter((x) => !x?.type?.toString?.()?.includes("pill")));
           }
           if (SettingsStore_default.get("ResolutionSwapper")) {
-            const doesExist = BetterDiscord.Utils.findInTree(footerContent, (x2) => String(x2?.key).includes("gay"));
+            const doesExist = BetterDiscord.Utils.findInTree(footerContent, (x) => String(x?.key).includes("gay"));
             if (!doesExist)
               footerContent.children[1].props.children.push(/* @__PURE__ */ React5.createElement(CustomFooter, {
                 key: "yabd-is-gay"
@@ -4958,10 +5298,10 @@ var goLiveModal_default = {
   }
 };
 // src/ui/AccentColors.tsx
-var { UserProfileStore: UserProfileStore3, UserStore: UserStore5 } = BetterDiscord.Webpack.Stores;
+var { UserProfileStore: UserProfileStore3, UserStore: UserStore6 } = BetterDiscord.Webpack.Stores;
 var { React: React6, Components: Components2 } = BetterDiscord;
 function AccentColors() {
-  const CurrentUser = UserStore5.getCurrentUser();
+  const CurrentUser = UserStore6.getCurrentUser();
   const currentUserProfile = UserProfileStore3.getUserProfile(CurrentUser.id);
   const [primary, setPrimary] = React6.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[0].toString(16).padStart(6, "0")}` : "#FFCFF8");
   const [accent, setAccent] = React6.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[1].toString(16).padStart(6, "0")}` : "#FFCFF8");
@@ -5058,7 +5398,7 @@ function CustomBanner() {
 // src/ui/DisplayNameStyle.tsx
 var { React: React9, Components: Components5 } = BetterDiscord;
 var EffectText = BetterDiscord.Webpack.getBySource("UserNameWithEffects").A;
-var { UserStore: UserStore6 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore7 } = BetterDiscord.Webpack.Stores;
 var FONTS = [
   { name: "Bangers", id: 1 },
   { name: "Sakura", id: 3 },
@@ -5235,7 +5575,7 @@ function OpenDisplayNameStyleModalButton() {
 }
 function DisplayNameStyle() {
   const UserNameWithEffects = wpGet(BetterDiscord.Webpack.Filters.bySource("UserNameWithEffects"), {
-    declaration: (x2) => String(x2.type).includes("UserNameWithEffects")
+    declaration: (x) => String(x.type).includes("UserNameWithEffects")
   });
   const [fontId, setFontId] = React9.useState(11);
   const [effectId, setEffectId] = React9.useState(0);
@@ -5247,11 +5587,11 @@ function DisplayNameStyle() {
     extraExtra: "#ffffff"
   });
   const renderCount = effectId === 5 || effectId === 6 ? 5 : effectId === 1 ? 2 : 1;
-  const activeColors = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x2) => parseInt(x2.replace("#", "0x"), 16));
+  const activeColors = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x) => parseInt(x.replace("#", "0x"), 16));
   return /* @__PURE__ */ React9.createElement("div", null, /* @__PURE__ */ React9.createElement("div", {
     style: { fontSize: "25px", marginBottom: "10px" }
   }, /* @__PURE__ */ React9.createElement(UserNameWithEffects, {
-    userName: UserStore6.getCurrentUser().globalName,
+    userName: UserStore7.getCurrentUser().globalName,
     loop: true,
     shouldWrap: false,
     inProfile: true,
@@ -5266,16 +5606,16 @@ function DisplayNameStyle() {
     fontFamily: font,
     selected: fontId == font.id,
     onClick: () => setFontId(font.id)
-  })), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(Components5.Text, null, "Effect"), Object.entries(EFFECTS).map((effect, i2) => {
+  })), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(Components5.Text, null, "Effect"), Object.entries(EFFECTS).map((effect, i) => {
     const data = {
       effectName: effect[0],
       effectColors: effect[1],
-      effectId: i2
+      effectId: i
     };
     return /* @__PURE__ */ React9.createElement(EffectButton, {
-      key: i2,
-      onClick: () => setEffectId(i2),
-      selected: effectId === i2,
+      key: i,
+      onClick: () => setEffectId(i),
+      selected: effectId === i,
       data,
       colors: data.effectColors
     }, data.effectName);
@@ -5285,7 +5625,7 @@ function DisplayNameStyle() {
     renderCount
   }), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(Components5.Button, {
     onClick: () => {
-      const colorString = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x2) => parseInt(x2.replace("#", ""), 16)).join(",");
+      const colorString = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x) => parseInt(x.replace("#", ""), 16)).join(",");
       copyToClipboard(secondsightifyEncodeOnly(`S{${fontId},${effectId + 1},${colorString}}`), "3y3 copied to clipboard!");
     }
   }, "Copy 3y3"));
@@ -5297,8 +5637,8 @@ var invalid = [{ name: "Uncategorized", sku_id: "8", products: [{ name: "[Test] 
 function itemsByType(collection, type) {
   if (!collection)
     return null;
-  const items = collection.products.flatMap((p) => p.items.filter((i2) => i2.type === type).map((i2) => ({ ...i2, productName: p.name })));
-  return [...new Map(items.map((i2) => [i2.sku_id, i2])).values()];
+  const items = collection.products.flatMap((p) => p.items.filter((i) => i.type === type).map((i) => ({ ...i, productName: p.name })));
+  return [...new Map(items.map((i) => [i.sku_id, i])).values()];
 }
 var ShopCollectiblesStore_default = new class ShopCollectiblesStore extends BetterDiscord.Utils.Store {
   collections = [];
@@ -5357,10 +5697,10 @@ var ShopCollectiblesStore_default = new class ShopCollectiblesStore extends Bett
     return itemsByType(this.getInvalidCategory(skuId), type);
   }
   getAllShopItems() {
-    return this.collections.flatMap((c) => c.products.flatMap((p) => p.items.map((i2) => ({ ...i2, productName: p.name }))));
+    return this.collections.flatMap((c) => c.products.flatMap((p) => p.items.map((i) => ({ ...i, productName: p.name }))));
   }
   getShopItemBySkuId(skuId) {
-    return this.getAllShopItems().find((i2) => i2.sku_id === skuId);
+    return this.getAllShopItems().find((i) => i.sku_id === skuId);
   }
   getQuests() {
     return this.quests;
@@ -5378,10 +5718,10 @@ var ShopCollectiblesStore_default = new class ShopCollectiblesStore extends Bett
     return this.getAllQuestRewards().find((r) => r.sku_id === skuId);
   }
   getAllResolvedQuestItems() {
-    return this.getAllQuestRewards().map((r) => this.getShopItemBySkuId(r.sku_id)).filter((i2) => i2 !== undefined);
+    return this.getAllQuestRewards().map((r) => this.getShopItemBySkuId(r.sku_id)).filter((i) => i !== undefined);
   }
   getQuestAvatarDecorations() {
-    return this.getAllResolvedQuestItems().filter((i2) => i2.type === 3);
+    return this.getAllResolvedQuestItems().filter((i) => i.type === 3);
   }
   unload() {
     this.collections = [];
@@ -5466,8 +5806,8 @@ function Category({ skuId, query, setSkuId }) {
     }
   }, filteredProducts?.length ? /* @__PURE__ */ React10.createElement(Components6.Text, {
     style: { fontSize: "16px", fontWeight: "bold", margin: "10px 8px" }
-  }, category?.name) : null, filteredProducts?.map((x2) => /* @__PURE__ */ React10.createElement(ProfileEffect, {
-    product: x2,
+  }, category?.name) : null, filteredProducts?.map((x) => /* @__PURE__ */ React10.createElement(ProfileEffect, {
+    product: x,
     setSkuId
   })));
 }
@@ -5497,7 +5837,7 @@ function ProfileEffects() {
 // src/ui/AvatarDecorations.tsx
 var { Components: Components7, React: React11, Webpack: Webpack2 } = BetterDiscord;
 var { useState: useState3, useMemo: useMemo2, useCallback: useCallback2 } = React11;
-var { UserStore: UserStore7 } = Webpack2.Stores;
+var { UserStore: UserStore8 } = Webpack2.Stores;
 var ProductDisplayer = wpGetProxy(Webpack2.Filters.byStrings("),{avatarDecorationSrc:", ",avatarSrcOverride:"), { searchExports: true });
 function OpenAvatarDecorationModalButton() {
   function handleClick() {
@@ -5532,7 +5872,7 @@ function AvatarDecoration({ product, setSkuId }) {
   }, /* @__PURE__ */ React11.createElement(ProductDisplayer, {
     isHighlighted: hovered,
     item: decorationItem,
-    user: UserStore7.getCurrentUser(),
+    user: UserStore8.getCurrentUser(),
     avatarSize: "SIZE_72"
   }));
 }
@@ -5550,7 +5890,7 @@ function InvalidProductDisplay({ product, setSkuId }) {
     avatarSize: "SIZE_72",
     isHighlighted: hovered,
     item: decorationItem,
-    user: UserStore7.getCurrentUser()
+    user: UserStore8.getCurrentUser()
   }));
 }
 function Category2({
@@ -5590,9 +5930,9 @@ function Category2({
       gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))",
       gap: "8px"
     }
-  }, filteredProducts.map((x2) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
-    key: x2.sku_id,
-    product: x2,
+  }, filteredProducts.map((x) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
+    key: x.sku_id,
+    product: x,
     setSkuId
   }))));
 }
@@ -5631,9 +5971,9 @@ function QuestCategory({
       gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))",
       gap: "8px"
     }
-  }, filteredProducts.map((x2) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
-    key: x2.sku_id,
-    product: x2,
+  }, filteredProducts.map((x) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
+    key: x.sku_id,
+    product: x,
     setSkuId
   }))));
 }
@@ -5679,12 +6019,12 @@ function InvalidCategory({
   }))));
 }
 function Invalid({ query, setSkuId }) {
-  const categories = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getInvalids().map((x2) => ShopCollectiblesStore_default.getInvalid(x2)).filter(Boolean));
+  const categories = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getInvalids().map((x) => ShopCollectiblesStore_default.getInvalid(x)).filter(Boolean));
   if (!categories?.length)
     return null;
-  return /* @__PURE__ */ React11.createElement("div", null, categories.map((x2) => /* @__PURE__ */ React11.createElement(InvalidCategory, {
-    key: x2.id,
-    category: x2,
+  return /* @__PURE__ */ React11.createElement("div", null, categories.map((x) => /* @__PURE__ */ React11.createElement(InvalidCategory, {
+    key: x.id,
+    category: x,
     query,
     setSkuId
   })));
@@ -5745,24 +6085,28 @@ function AvatarDecorations() {
 }
 // src/ui/Nameplates.tsx
 var { React: React12, Components: Components8 } = BetterDiscord;
+var { Suspense: Suspense2 } = React12;
+var { useMemo: useMemo3, useState: useState4 } = React12;
 var Nameplate = React12.lazy(async () => ({
   default: await wpWaitWithTimeout(BetterDiscord.Webpack.Filters.bySource(".x5CoXR),className:"), {
     timeout: 1e4,
-    declaration: (x2) => String(x2).includes(".x5CoXR),className:")
+    declaration: (x) => String(x).includes(".x5CoXR),className:")
   })
 }));
-var { UserStore: UserStore8 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore9 } = BetterDiscord.Webpack.Stores;
 // src/ui/ProfileFrames.tsx
 var { React: React13, Components: Components9 } = BetterDiscord;
+var { Suspense: Suspense3 } = React13;
+var { useMemo: useMemo4, useState: useState5 } = React13;
 var ProfileFrameElem = React13.lazy(async () => ({
   default: await wpWaitWithTimeout(BetterDiscord.Webpack.Filters.bySource("let{profileFrame:"), {
     timeout: 1e4,
-    declaration: (x2) => String(x2).includes("let{profileFrame:")
+    declaration: (x) => String(x).includes("let{profileFrame:")
   })
 }));
 // src/patches/modules/UserProfileV2.tsx
 var { React: React14, Components: Components10 } = BetterDiscord;
-var { UserStore: UserStore9 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore10 } = BetterDiscord.Webpack.Stores;
 var GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot?");
 var Scroller = styled.div({
   overflowY: "scroll",
@@ -5799,7 +6143,7 @@ var CardLabel = styled.div({
   letterSpacing: "0.02em"
 });
 function CustomSettingsTab() {
-  const isDeveloper = BadgesStore_default.isImportant(UserStore9.getCurrentUser().id);
+  const isDeveloper = BadgesStore_default.isImportant(UserStore10.getCurrentUser().id);
   const advancedProfileCustomization = SettingsStore_default.get("advancedProfileCustomization");
   const [devText, setDevText] = React14.useState("");
   return /* @__PURE__ */ React14.createElement(Scroller, null, /* @__PURE__ */ React14.createElement(Grid, null, /* @__PURE__ */ React14.createElement(CardTop, {
@@ -5837,17 +6181,17 @@ var UserProfileV2_default = {
       return callback;
     });
     patcher.before(tabSectionReturn.module, tabSectionReturn.key, (a, [args], res) => {
-      if (args?.displayProfile?.userId != UserStore9.getCurrentUser().id)
+      if (args?.displayProfile?.userId != UserStore10.getCurrentUser().id)
         return res;
-      if (args?.items && args.items.find((x2) => x2.text.includes("YABD")))
+      if (args?.items && args.items.find((x) => x.text.includes("YABD")))
         return;
       args.items.push({
         text: "YABDP4Nitro",
         section: "YABDP4Nitro"
       });
     });
-    [upsell?.key, upsell2?.key].filter(Boolean).map((x2) => {
-      patcher.instead(GoLiveModalV2UpsellMod?.declarations, x2, (_, args, originalFunction) => {
+    [upsell?.key, upsell2?.key].filter(Boolean).map((x) => {
+      patcher.instead(GoLiveModalV2UpsellMod?.declarations, x, (_, args, originalFunction) => {
         const upsellRemovalEnabled = SettingsStore_default.get("removeProfileUpsell");
         if (upsellRemovalEnabled)
           return null;
@@ -5858,7 +6202,7 @@ var UserProfileV2_default = {
   }
 };
 // src/patches/modules/getAvatarURL.ts
-var UserClass = wpGet((x2) => x2.prototype?.getAvatarURL, { searchExports: true });
+var UserClass = wpGet((x) => x.prototype?.getAvatarURL, { searchExports: true });
 var getAvatarURL_default = {
   name: "getAvatarURL",
   apply(finale, patcher) {
@@ -5890,26 +6234,84 @@ var bypassMap = {
   clientThemes: "clientThemes",
   soundboardEverywhere: "soundmojiEnabled"
 };
-var canUserUse = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource(".getFeatureValue(", "isPremium"), {
-  canUserUse: (x2) => typeof x2 === "function" && x2.toString?.().includes?.(".getFeatureValue(")
-}, { mapDeclarations: true });
+function resolveSettingKey(feature) {
+  if (feature == null)
+    return;
+  if (typeof feature === "string")
+    return bypassMap[feature];
+  return bypassMap[feature.name] ?? bypassMap[feature.id];
+}
+function forceClientThemesStoreRefresh() {
+  try {
+    const { UserStore } = BetterDiscord.Webpack.Stores;
+    UserStore?.emitChange?.();
+  } catch {}
+}
 var canUserUse_default = {
   name: "canUserUse",
   description: "Unlocks nitro-locked features based on settings.",
+  waitFor: [
+    BetterDiscord.Webpack.Filters.bySource("canUseClientThemes:", "canUseCustomStickersEverywhere:")
+  ],
   apply(finale, patcher) {
-    patcher.instead(canUserUse, "canUserUse", (_, [feature, user], originalFunction) => {
-      const settingKey = bypassMap[feature.name];
-      if (settingKey && SettingsStore_default.get(settingKey))
-        return true;
-      return originalFunction(feature, user);
-    });
+    const canUserUse = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource(".getFeatureValue(", "isPremium"), {
+      canUserUse: (x) => typeof x === "function" && x.toString?.().includes?.(".getFeatureValue(")
+    }, { mapDeclarations: true });
+    if (canUserUse?.canUserUse) {
+      patcher.instead(canUserUse, "canUserUse", (_, [feature, user], originalFunction) => {
+        const settingKey = resolveSettingKey(feature);
+        if (settingKey && SettingsStore_default.get(settingKey))
+          return true;
+        return originalFunction(feature, user);
+      });
+    }
+    const premiumUtils = finale.modules?.[0] ?? BetterDiscord.Webpack.getModule(BetterDiscord.Webpack.Filters.byKeys("canUseClientThemes", "canUseCustomStickersEverywhere"));
+    if (premiumUtils?.canUseClientThemes) {
+      patcher.instead(premiumUtils, "canUseClientThemes", (_, args, originalFunction) => {
+        if (SettingsStore_default.get("clientThemes"))
+          return true;
+        return originalFunction.apply(_, args);
+      });
+    } else {
+      BetterDiscord.Logger.warn("[canUserUse] could not find canUseClientThemes on PremiumUtils");
+    }
+    if (premiumUtils?.canUsePremiumAppIcons) {
+      patcher.instead(premiumUtils, "canUsePremiumAppIcons", (_, args, originalFunction) => {
+        if (SettingsStore_default.get("unlockAppIcons"))
+          return true;
+        return originalFunction.apply(_, args);
+      });
+    }
+    forceClientThemesStoreRefresh();
+    setTimeout(forceClientThemesStoreRefresh, 500);
   }
 };
 // src/patches/modules/customClientThemes.tsx
 var { React: React15, Components: Components11 } = BetterDiscord;
 var CustomClientThemePanelState = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("CLIENT_THEMES_EDITOR", "activePanel", "SHARE_MESSAGE"), {
-  state: (x2) => x2?.setState
+  state: (x) => x?.setState
 });
+var CustomUserThemeState2 = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("setColors", "setChassisMixAmount", "setGradientAngle", "setAll", "colors:[],"), {
+  state: (x) => x?.setState
+});
+function persistAndApplyCustomTheme() {
+  try {
+    const state = CustomUserThemeState2?.state?.getState?.();
+    if (state) {
+      SettingsStore_default.set("customUserThemeSettings", {
+        custom: {
+          colors: state.colors,
+          baseMix: state.chassisMixAmount ?? state.baseMix,
+          gradientAngle: state.gradientAngle,
+          gradientColorStops: state.gradientColorStops
+        },
+        theme: SettingsStore_default.get("customUserThemeSettings")?.theme ?? "dark"
+      });
+      SettingsStore_default.set("lastGradientSettingStore", -1);
+    }
+  } catch {}
+  applySavedClientTheme();
+}
 var customClientThemes_default = {
   name: "customClientThemes",
   description: "Adds an apply button to the custom client theme panel.",
@@ -5924,7 +6326,7 @@ var customClientThemes_default = {
           declaration: BetterDiscord.Webpack.Filters.byStrings("CustomThemesShareModalWrapper"),
           raw: true
         });
-        const onSaveTheme = BetterDiscord.Utils.findInTree(ret, (x2) => x2?.onSaveTheme);
+        const onSaveTheme = BetterDiscord.Utils.findInTree(ret, (x) => x?.onSaveTheme);
         ret.props.children[1] = /* @__PURE__ */ React15.createElement("div", {
           style: {
             display: "flex",
@@ -5946,7 +6348,12 @@ var customClientThemes_default = {
             fontWeight: "500"
           }
         }, "Back")), /* @__PURE__ */ React15.createElement(Components11.Button, {
-          onClick: (e) => onSaveTheme.onSaveTheme(e)
+          onClick: (e) => {
+            try {
+              onSaveTheme?.onSaveTheme?.(e);
+            } catch {}
+            persistAndApplyCustomTheme();
+          }
         }, /* @__PURE__ */ React15.createElement(Components11.Text, {
           style: {
             fontSize: "16px",
@@ -6078,10 +6485,10 @@ var blockedUserContext_default = {
   apply(finale, patcher) {
     const SettingsModule = BetterDiscord.Webpack.getModule(USER_SETTINGS_FILTER, { raw: true });
     const mod = getKey(SettingsModule.declarations, BdApi.Webpack.Filters.byStrings("unblockUser", "USER_SETTINGS"));
-    const mod2 = getKey(finale.modules[1], (x2) => x2?.toString?.().includes?.("targetIsUser", "showMute"));
+    const mod2 = getKey(finale.modules[1], (x) => x?.toString?.().includes?.("targetIsUser", "showMute"));
     const openUserContextMenu = mod2?.module[mod2?.key];
     patcher.after(mod?.module, mod?.key, (_, [args], ret) => {
-      const pfp = BetterDiscord.Utils.findInTree(ret, (x2) => x2?.size, {
+      const pfp = BetterDiscord.Utils.findInTree(ret, (x) => x?.size, {
         walkable: ["props", "children"]
       });
       const channel = SelectedChannelStore.getLastSelectedChannelId() ? ChannelStore2.getChannel(SelectedChannelStore.getLastSelectedChannelId()) : ChannelStore2.getSortedPrivateChannels()?.[0];
@@ -6097,7 +6504,7 @@ var blockedUserContext_default = {
 var React16 = BetterDiscord.React;
 var DELAY_MS = 5000;
 var NOT_STAFF_WARNING_FILTER = BetterDiscord.Webpack.Filters.bySource(".NOT_STAFF_WARNING})");
-var { UserStore: UserStore10, UserProfileStore: UserProfileStore4, SelectedGuildStore: SelectedGuildStore4 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore11, UserProfileStore: UserProfileStore4, SelectedGuildStore: SelectedGuildStore4 } = BetterDiscord.Webpack.Stores;
 var tail = Promise.resolve();
 var seen = new Set;
 function enqueueFetchProfile(id, options = {}) {
@@ -6123,38 +6530,29 @@ var dev_default = {
     NOT_STAFF_WARNING_FILTER
   ],
   apply(finale, patcher) {
-    const mod = getKey(finale.modules[0], (x2) => x2?.type);
+    const mod = getKey(finale.modules[0], (x) => x?.type);
     patcher.after(mod.module, mod.key, (_, args, res) => {
       SettingsStore_default.get("fetchMemberOnScroll") && ensureGuildUserProfile(args[0].message.author.id, SelectedGuildStore4.getGuildId());
-      if (!BadgesStore_default.isImportant(UserStore10.getCurrentUser().id))
+      if (!BadgesStore_default.isImportant(UserStore11.getCurrentUser().id))
         return res;
       const user = args[0]?.message?.author;
       if (!user)
         return res;
-      if (!res.props.badges.find((x2) => x2.key.includes("yabd")) && (BadgesStore_default.check(user.id) || BadgesStore_default.isImportant(user.id))) {
+      if (!res.props.badges.find((x) => x.key.includes("yabd")) && (BadgesStore_default.check(user.id) || BadgesStore_default.isImportant(user.id))) {
         const badges = BadgesStore_default.returnRespondingBadges(user.id);
-        res.props.badges.unshift(...badges.map((x2) => /* @__PURE__ */ React16.createElement("img", {
-          key: `yabd-${x2.id}`,
+        res.props.badges.unshift(...badges.map((x) => /* @__PURE__ */ React16.createElement("img", {
+          key: `yabd-${x.id}`,
           height: "16px",
           width: "16px",
-          src: x2.iconSrc
+          src: x.iconSrc
         })));
       }
       return res;
     });
-    const title = getKey(BetterDiscord.Webpack.getModule(NOT_STAFF_WARNING_FILTER, { raw: true }).declarations, (x2) => String(x2).includes(".NOT_STAFF_WARNING})"));
+    const title = getKey(BetterDiscord.Webpack.getModule(NOT_STAFF_WARNING_FILTER, { raw: true }).declarations, (x) => String(x).includes(".NOT_STAFF_WARNING})"));
     patcher.instead(title.module, title.key, () => null);
   }
 };
-// src/patches/contextMenus/index.ts
-var exports_contextMenus = {};
-__export(exports_contextMenus, {
-  StreamContextMenu: () => streamContext_default,
-  MessageContextMenu: () => message_default,
-  IgnoreUserContextMenu: () => user_default,
-  ExpressionPickerContextMenu: () => expressionPicker_default
-});
-
 // src/patches/contextMenus/message.tsx
 var { React: React17 } = BetterDiscord;
 var DiscordNativeModule = BetterDiscord.Webpack.getByKeys("purgeMemory");
@@ -6253,7 +6651,7 @@ var expressionPicker_default = {
   }
 };
 // src/patches/contextMenus/streamContext.tsx
-var { UserStore: UserStore11 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore12 } = BetterDiscord.Webpack.Stores;
 var Slider = BetterDiscord.Webpack.getByStrings("initialValue", "label", "sortedMarkers", {
   searchExports: true
 });
@@ -6261,7 +6659,7 @@ var streamContext_default = {
   id: "stream-context",
   callback(res, props) {
     const sharpenStreamsEnabled = SettingsStore_default.get("sharpenStreams");
-    const currentUserId = UserStore11.getCurrentUser().id;
+    const currentUserId = UserStore12.getCurrentUser().id;
     const streamingUserId = props?.stream?.ownerId;
     const userSharpnessPreferences = BetterDiscord.Hooks.useStateFromStores([SettingsStore_default], () => SettingsStore_default.get("userSharpenPreferences"));
     const streamSharpnessPreference = userSharpnessPreferences?.[streamingUserId] ?? 0;
@@ -6389,14 +6787,14 @@ async function loadPatch(patch) {
   const finale = {};
   const t0 = Date.now();
   const operations = [
-    ...Array.isArray(patch.waitFor) ? patch.waitFor.map(async (x2, i2) => {
+    ...Array.isArray(patch.waitFor) ? patch.waitFor.map(async (x, i) => {
       try {
-        const module2 = await getCachedModule(x2, `${patch.name}[waitFor:${i2}]`);
+        const module2 = await getCachedModule(x, `${patch.name}[waitFor:${i}]`);
         if (!finale.modules)
           finale.modules = [];
-        finale.modules[i2] = module2;
+        finale.modules[i] = module2;
       } catch (e) {
-        log("error", `"${patch.name}" waitFor[${i2}] failed: ${e}`);
+        log("error", `"${patch.name}" waitFor[${i}] failed: ${e}`);
       }
     }) : [],
     ...patch.mangled && patch.waitFor ? [
@@ -6793,7 +7191,7 @@ function DebugPanel() {
     const id = setInterval(() => setSnapshot(getDebugSnapshot()), 1000);
     return () => clearInterval(id);
   }, []);
-  const { log: log2, patches, stillPending } = snapshot;
+  const { log, patches, stillPending } = snapshot;
   const patchEntries = Object.entries(patches);
   return /* @__PURE__ */ React18.createElement("div", {
     style: { display: "flex", flexDirection: "column", gap: 14, fontSize: 13 }
@@ -6814,10 +7212,10 @@ function DebugPanel() {
     color: s.ok ? "#23a55a" : "#f23f43",
     sub: s.error
   }))), /* @__PURE__ */ React18.createElement(Section, {
-    title: `Log (${log2.length})`,
+    title: `Log (${log.length})`,
     empty: "No warnings or errors — looking good."
-  }, [...log2].reverse().map((e, i2) => /* @__PURE__ */ React18.createElement(Row, {
-    key: i2,
+  }, [...log].reverse().map((e, i) => /* @__PURE__ */ React18.createElement(Row, {
+    key: i,
     left: e.msg,
     right: `+${e.t}ms`,
     color: LEVEL_COLOR[e.level]
@@ -6857,7 +7255,7 @@ function Row({ left, right, color, sub }) {
 // src/index.tsx
 var { Components: Components12 } = BetterDiscord;
 var { React: React19 } = BetterDiscord;
-var { UserStore: UserStore12, ApexExperimentStore, OverridePremiumTypeStore: OverridePremiumTypeStore2 } = BetterDiscord.Webpack.Stores;
+var { UserStore: UserStore13, ApexExperimentStore, OverridePremiumTypeStore: OverridePremiumTypeStore2 } = BetterDiscord.Webpack.Stores;
 var SettingsSchema = [
   {
     key: "screenSharing",
@@ -7338,8 +7736,8 @@ class Plugin {
   }
   async start() {
     loadPatches();
-    const version2 = BetterDiscord.Utils.semverCompare(normalizeVersion2(BdApi.version), "1.14.0") <= 0;
-    if (!version2 && !SettingsStore_default.get("dontUpdate"))
+    const version = BetterDiscord.Utils.semverCompare(normalizeVersion2(BdApi.version), "1.14.0") <= 0;
+    if (!version && !SettingsStore_default.get("dontUpdate"))
       return BetterDiscord.UI.showNotification({
         title: "Cannot start YABD4Nitro",
         type: "error",
@@ -7377,7 +7775,7 @@ This will reload the plugin and you can use it normally.`,
     if (!res.ok || res.status != 200) {
       BetterDiscord.UI.showToast("[YABDP4Nitro] Failed to check for updates!", { type: "error" });
       BetterDiscord.Logger.error("Failed to check for updates!", res);
-      if (navigator.language.includes("ru") || navigator.languages.some((x2) => x2.includes("ru"))) {
+      if (navigator.language.includes("ru") || navigator.languages.some((x) => x.includes("ru"))) {
         BetterDiscord.UI.showNotification({
           title: "YABDP4Nitro Automatic Updater",
           content: `We have detected that you may be in a Russian area. Unfortunately we cannot do automatic updates due to network blocking. You will have to update manually or turn on a VPN and reload the plugin. Please be warned, we cannot detect versions either.
@@ -7421,8 +7819,8 @@ Select VPN Mode if you have enabled a VPN.`,
             onClick: () => {
               const bd_path = Electron().ipcRenderer.sendSync("bd-get-path", "appData");
               const path = _path().join(bd_path, "BetterDiscord", "plugins", "YABDP4Nitro.plugin.js");
-              fs().writeFile(path, this.source, (err2) => {
-                if (err2) {
+              fs().writeFile(path, this.source, (err) => {
+                if (err) {
                   BetterDiscord.UI.showToast("Failed to update, Please update manually.");
                 } else {
                   BetterDiscord.UI.showToast("Update was successful!");
@@ -7453,13 +7851,13 @@ Select VPN Mode if you have enabled a VPN.`,
       SettingsStore_default.set("installedVersion", currentVersion);
     }
   }
-  showChangelogFor(version2) {
-    const entry = changelog_default?.[version2];
+  showChangelogFor(version) {
+    const entry = changelog_default?.[version];
     if (!entry)
       return;
     BetterDiscord.UI.showChangelogModal({
       title: package_default.name,
-      subtitle: `v${version2}`,
+      subtitle: `v${version}`,
       footer: CHANGELOG_FOOTER,
       ...entry[0]
     });
@@ -7468,11 +7866,11 @@ Select VPN Mode if you have enabled a VPN.`,
     const versions = Object.keys(changelog_default);
     const getMajor = (v) => parseInt(v.split(".")[0], 10) || 0;
     const majors = new Map;
-    for (const version2 of versions) {
-      const major = getMajor(version2);
+    for (const version of versions) {
+      const major = getMajor(version);
       if (!majors.has(major))
         majors.set(major, []);
-      majors.get(major).push(version2);
+      majors.get(major).push(version);
     }
     const sortedMajors = [...majors.keys()].sort((a, b) => b - a);
     return sortedMajors.map((major) => {
@@ -7480,10 +7878,10 @@ Select VPN Mode if you have enabled a VPN.`,
       return {
         type: "submenu",
         label: `v${major}`,
-        items: versionsForMajor.map((version2) => ({
+        items: versionsForMajor.map((version) => ({
           type: "text",
-          label: `v${version2}`,
-          action: () => this.showChangelogFor(version2)
+          label: `v${version}`,
+          action: () => this.showChangelogFor(version)
         }))
       };
     });
@@ -7494,14 +7892,14 @@ Select VPN Mode if you have enabled a VPN.`,
     FFmpegStore_default.unload();
     controller.abort();
     controller = new AbortController;
-    UserStore12.getCurrentUser().premiumType = OverridePremiumTypeStore2.getPremiumTypeActual();
+    UserStore13.getCurrentUser().premiumType = OverridePremiumTypeStore2.getPremiumTypeActual();
     BetterDiscord.Logger.info(`(v${package_default.version}) has stopped.`);
   }
   renderControl(def, value) {
     const onChange = (v) => {
       SettingsStore_default.set(def.key, v);
       if (def.key == "changePremiumType2" && v != -1)
-        UserStore12.getCurrentUser().premiumType = OverridePremiumTypeStore2.getPremiumTypeActual();
+        UserStore13.getCurrentUser().premiumType = OverridePremiumTypeStore2.getPremiumTypeActual();
       if (def.key == "experiments")
         startSet();
       if (def.key == "enableClipsExperiment") {
@@ -7565,7 +7963,7 @@ Select VPN Mode if you have enabled a VPN.`,
         key: def.key,
         name: def.label,
         note: def.note
-      }, this.renderControl(def, values[def.key]))))), BadgesStore_default.isDeveloper(UserStore12.getCurrentUser().id) && /* @__PURE__ */ React19.createElement(Components12.SettingGroup, {
+      }, this.renderControl(def, values[def.key]))))), BadgesStore_default.isDeveloper(UserStore13.getCurrentUser().id) && /* @__PURE__ */ React19.createElement(Components12.SettingGroup, {
         name: "Debug",
         collapsible: true,
         shown: false

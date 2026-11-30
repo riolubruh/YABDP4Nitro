@@ -1,6 +1,7 @@
 import { BetterDiscord } from "@shared/*";
 import { wpGet, wpWait } from "../../global/webpack";
 import SettingsStore from "../../global/stores/SettingsStore.ts";
+import { applySavedClientTheme } from "./clientThemes.tsx";
 const { React, Components } = BetterDiscord;
 
 const CustomClientThemePanelState = BetterDiscord.Webpack.getMangled(
@@ -10,11 +11,44 @@ const CustomClientThemePanelState = BetterDiscord.Webpack.getMangled(
 	}
 );
 
+const CustomUserThemeState = BetterDiscord.Webpack.getMangled(
+	BetterDiscord.Webpack.Filters.bySource(
+		"setColors",
+		"setChassisMixAmount",
+		"setGradientAngle",
+		"setAll",
+		"colors:[],"
+	),
+	{
+		state: (x) => x?.setState,
+	}
+);
+
+function persistAndApplyCustomTheme() {
+	try {
+		const state = CustomUserThemeState?.state?.getState?.();
+		if (state) {
+			SettingsStore.set("customUserThemeSettings", {
+				custom: {
+					colors: state.colors,
+					baseMix: state.chassisMixAmount ?? state.baseMix,
+					gradientAngle: state.gradientAngle,
+					gradientColorStops: state.gradientColorStops,
+				},
+				theme: SettingsStore.get("customUserThemeSettings")?.theme ?? "dark",
+			});
+			SettingsStore.set("lastGradientSettingStore", -1);
+		}
+	} catch {
+		/* ignore */
+	}
+	applySavedClientTheme();
+}
+
 export default {
 	name: "customClientThemes",
 	description: "Adds an apply button to the custom client theme panel.",
 	waitFor: [BetterDiscord.Webpack.Filters.byKeys("openUserSettings")],
-	/*ids: [async () => await wpWait(BetterDiscord.Webpack.Filters.bySource(`PREMIUM_WISHLIST_CUSTOM_THEMES_EDITOR}`),{raw:true}).then(x => x.id)],*/
 	apply(finale: any, patcher: any) {
 		wpWait(
 			BetterDiscord.Webpack.Filters.bySource(
@@ -37,10 +71,7 @@ export default {
 					}
 				);
 
-				const onSaveTheme = BetterDiscord.Utils.findInTree(
-					ret,
-					(x) => x?.onSaveTheme
-				);
+				const onSaveTheme = BetterDiscord.Utils.findInTree(ret, (x) => x?.onSaveTheme);
 
 				ret.props.children[1] = (
 					<div
@@ -72,7 +103,16 @@ export default {
 								Back
 							</Components.Text>
 						</Components.Button>
-						<Components.Button onClick={(e) => onSaveTheme.onSaveTheme(e)}>
+						<Components.Button
+							onClick={(e) => {
+								try {
+									onSaveTheme?.onSaveTheme?.(e);
+								} catch {
+									/* Discord may throw without Nitro; we still persist locally */
+								}
+								persistAndApplyCustomTheme();
+							}}
+						>
 							<Components.Text
 								style={{
 									fontSize: "16px",
