@@ -4403,7 +4403,7 @@ var videoCodecs_default = {
 // src/patches/modules/maxFileSize.ts
 var MaxFileSizeMod = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource('klass:"photoshop"'), {
   getMaxFileSize: (x2) => x2.toString().includes("getUserMaxFileSize"),
-  exceedsMessageSizeLimit: (x2) => x2.toString().includes("Array.from(", ".size>")
+  exceedsMessageSizeLimit: (x2) => x2.toString().includes("uploadSumTooLarge")
 });
 var maxFileSize_default = {
   name: "File Size",
@@ -5884,24 +5884,24 @@ var getAvatarURL_default = {
 };
 // src/patches/modules/canUserUse.ts
 var bypassMap = {
-  emojisEverywhere: "emojiBypass",
-  animatedEmojis: "emojiBypass",
-  appIcons: "unlockAppIcons",
-  clientThemes: "clientThemes",
-  soundboardEverywhere: "soundmojiEnabled"
+  1: "emojiBypass",
+  2: "emojiBypass",
+  4: "soundmojiEnabled",
+  17: "clientThemes",
+  27: "unlockAppIcons"
 };
-var canUserUse = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource(".getFeatureValue(", "isPremium"), {
-  canUserUse: (x2) => typeof x2 === "function" && x2.toString?.().includes?.(".getFeatureValue(")
+var canUserUse = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("isPremiumWithFractionalPremiumOnly", "hasPremiumTypeOverride", "perks"), {
+  canUserUse: (x2) => typeof x2 === "function" && x2.toString?.().includes?.("isPremiumWithFractionalPremiumOnly")
 }, { mapDeclarations: true });
 var canUserUse_default = {
   name: "canUserUse",
   description: "Unlocks nitro-locked features based on settings.",
   apply(finale, patcher) {
-    patcher.instead(canUserUse, "canUserUse", (_, [feature, user], originalFunction) => {
-      const settingKey = bypassMap[feature.name];
+    patcher.instead(canUserUse, "canUserUse", (_, [featureId, user], originalFunction) => {
+      const settingKey = bypassMap[featureId];
       if (settingKey && SettingsStore_default.get(settingKey))
         return true;
-      return originalFunction(feature, user);
+      return originalFunction(featureId, user);
     });
   }
 };
