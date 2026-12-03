@@ -575,7 +575,7 @@ export default class Plugin {
 
         const soundmojiEnabled = SettingsStore.get("soundmojiEnabled");
         overrideVariant("2026-03-soundmoji-rendering", soundmojiEnabled ? 1 : 0);
-        overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 2 : 0);
+        overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 1 : 0);
 
         const checkForUpdatesEnabled = SettingsStore.get("checkForUpdates");
         checkForUpdatesEnabled && (this.checkUpdate());

@@ -7361,8 +7361,9 @@ This will reload the plugin and you can use it normally.`,
     this.checkChangelog();
     startSet();
     const soundmojiEnabled = SettingsStore_default.get("soundmojiEnabled");
+    console.log(soundmojiEnabled);
     overrideVariant("2026-03-soundmoji-rendering", soundmojiEnabled ? 1 : 0);
-    overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 2 : 0);
+    overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 1 : 0);
     const checkForUpdatesEnabled = SettingsStore_default.get("checkForUpdates");
     checkForUpdatesEnabled && this.checkUpdate();
     GlobalModules.Dispatcher.subscribe("APP_ICON_UPDATED", ({ id }) => SettingsStore_default.set("appIcon", id));
