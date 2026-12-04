@@ -2,7 +2,7 @@
  * @name YABDP4Nitro
  * @author Riolubruh
  * @authorLink https://github.com/riolubruh
- * @version 7.0.11
+ * @version 7.0.12
  * @invite HfFxUbgsBc
  * @source https://github.com/riolubruh/YABDP4Nitro
  * @donate https://github.com/riolubruh/YABDP4Nitro?tab=readme-ov-file#donate
@@ -6472,6 +6472,29 @@ function loadContextMenus() {
 
 // src/global/changelog/changelog.json
 var changelog_default = {
+  "7.0.12": [
+    {
+      changes: [
+        {
+          title: "Unlock fixes",
+          type: "fixed",
+          items: [
+            "Fixed canUserUse patch not working, resulting in multiple bypasses not working.",
+            "Fixed Soundmojis not working due to overriding to the incorrect variant ID as Discord changed it.",
+            "Fixed Enable Clips Experiments doing nothing. Now it overrides some experiments, though it doesn't do anything yet."
+          ]
+        },
+        {
+          title: "Known Issues",
+          type: "progress",
+          items: [
+            "UIs for Nameplates and Profile Frames are still disabled.",
+            "Go Live patch still only applies after first open."
+          ]
+        }
+      ]
+    }
+  ],
   "7.0.11": [
     {
       changes: [
@@ -6717,7 +6740,7 @@ var package_default = {
   name: "YABDP4Nitro",
   module: "src/index.tsx",
   type: "module",
-  version: "7.0.11",
+  version: "7.0.12",
   private: true,
   devDependencies: {
     "@types/bun": "latest"
