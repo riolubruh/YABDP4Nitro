@@ -7361,9 +7361,13 @@ This will reload the plugin and you can use it normally.`,
     this.checkChangelog();
     startSet();
     const soundmojiEnabled = SettingsStore_default.get("soundmojiEnabled");
-    console.log(soundmojiEnabled);
     overrideVariant("2026-03-soundmoji-rendering", soundmojiEnabled ? 1 : 0);
     overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 1 : 0);
+    const enableClipsExperiment = SettingsStore_default.get("enableClipsExperiment");
+    overrideVariant("2026-09-autoclips", enableClipsExperiment ? 1 : 0);
+    overrideVariant("2026-05-distributed-clips", enableClipsExperiment ? 1 : 0);
+    overrideVariant("2026-10-clips-drag-and-drop", enableClipsExperiment ? 1 : 0);
+    overrideVariant("2026-10-clips-default-on-geo", enableClipsExperiment ? 1 : 0);
     const checkForUpdatesEnabled = SettingsStore_default.get("checkForUpdates");
     checkForUpdatesEnabled && this.checkUpdate();
     GlobalModules.Dispatcher.subscribe("APP_ICON_UPDATED", ({ id }) => SettingsStore_default.set("appIcon", id));
@@ -7507,7 +7511,10 @@ Select VPN Mode if you have enabled a VPN.`,
         startSet();
       if (def.key == "enableClipsExperiment") {
         SettingsStore_default.set("enableClipsExperiment", v);
-        overrideVariant("2026-03-clips-experiment", v ? 2 : 0);
+        overrideVariant("2026-09-autoclips", v ? 1 : 0);
+        overrideVariant("2026-05-distributed-clips", v ? 1 : 0);
+        overrideVariant("2026-10-clips-drag-and-drop", v ? 1 : 0);
+        overrideVariant("2026-10-clips-default-on-geo", v ? 1 : 0);
       }
       if (def.key == "soundmojiEnabled") {
         overrideVariant("2026-03-soundmoji-rendering", v ? 1 : 0);
