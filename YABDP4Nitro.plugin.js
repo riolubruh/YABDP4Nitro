@@ -4542,7 +4542,7 @@ var renderMessage_default = {
     patcher.before(mod, "type", (_, [args]) => {
       if (!SettingsStore_default.get("fakeInlineVencordEmotes"))
         return;
-      args.content?.props?.parsed?.ast?.forEach?.((ast) => {
+      args?.content?.props?.parsed?.ast?.forEach?.((ast) => {
         ast?.value?.forEach?.((paragraph) => {
           if (paragraph?.type == "link" && paragraph?.value?.url?.startsWith?.(EMOJI_PREFIX)) {
             const emojiName = paragraph?.value?.text?.[0] ?? "unknownEmoji";
