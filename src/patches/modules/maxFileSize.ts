@@ -5,7 +5,7 @@ const MaxFileSizeMod = BetterDiscord.Webpack.getMangled(
 	BetterDiscord.Webpack.Filters.bySource('klass:"photoshop"'),
 	{
 		getMaxFileSize: (x) => x.toString().includes("getUserMaxFileSize"),
-		exceedsMessageSizeLimit: (x) => x.toString().includes("Array.from(", ".size>"),
+		exceedsMessageSizeLimit: (x) => x.toString().includes("uploadSumTooLarge"),
 	}
 );
 

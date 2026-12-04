@@ -575,7 +575,13 @@ export default class Plugin {
 
         const soundmojiEnabled = SettingsStore.get("soundmojiEnabled");
         overrideVariant("2026-03-soundmoji-rendering", soundmojiEnabled ? 1 : 0);
-        overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 2 : 0);
+        overrideVariant("2026-03-soundmoji-sending", soundmojiEnabled ? 1 : 0);
+
+        const enableClipsExperiment = SettingsStore.get("enableClipsExperiment");
+        overrideVariant("2026-09-autoclips", enableClipsExperiment ? 1 : 0);
+        overrideVariant("2026-05-distributed-clips", enableClipsExperiment ? 1 : 0);
+        overrideVariant("2026-10-clips-drag-and-drop", enableClipsExperiment ? 1 : 0);
+        overrideVariant("2026-10-clips-default-on-geo", enableClipsExperiment ? 1 : 0);
 
         const checkForUpdatesEnabled = SettingsStore.get("checkForUpdates");
         checkForUpdatesEnabled && (this.checkUpdate());
@@ -810,7 +816,10 @@ export default class Plugin {
             if (def.key == "experiments") startSet();
             if (def.key == "enableClipsExperiment") {
                 SettingsStore.set("enableClipsExperiment", v);
-                overrideVariant("2026-03-clips-experiment", v ? 2 : 0);
+                overrideVariant("2026-09-autoclips", v ? 1 : 0);
+                overrideVariant("2026-05-distributed-clips", v ? 1 : 0);
+                overrideVariant("2026-10-clips-drag-and-drop", v ? 1 : 0);
+                overrideVariant("2026-10-clips-default-on-geo", v ? 1 : 0);
             }
             if (def.key == "soundmojiEnabled") {
                 overrideVariant("2026-03-soundmoji-rendering", v ? 1 : 0);
