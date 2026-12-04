@@ -2,7 +2,7 @@
  * @name YABDP4Nitro
  * @author Riolubruh
  * @authorLink https://github.com/riolubruh
- * @version 7.0.12
+ * @version 7.0.13
  * @invite HfFxUbgsBc
  * @source https://github.com/riolubruh/YABDP4Nitro
  * @donate https://github.com/riolubruh/YABDP4Nitro?tab=readme-ov-file#donate
@@ -805,6 +805,7 @@ var EMOJI_STRING_REGEX = /<a?:.+?:\d+>/g;
 var HYPERLINK_EMOJI_REGEX = /\[.+?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/.+?\)/gi;
 var BANNER_REGEX = /B\{[^}]*?\}/;
 var IMGUR_URL_REGEX = /https?:\/\/i\.imgur\.com\/(\w+)\.(?:jpe?g|png|gif|webp)/;
+var EMOJI_HYPERLINK_REGEX = /\[.*?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/\d+\.(png|webp|gif|avif|jpg|jpeg).*?\)/;
 function getBannerUrl(userId) {
   const parsed = getRevealedText(userId, `\uDB40\uDC42\uDB40\uDC7B`);
   const match = parsed?.match(BANNER_REGEX)?.[0];
@@ -4545,7 +4546,9 @@ var renderMessage_default = {
       args?.content?.props?.parsed?.ast?.forEach?.((ast) => {
         ast?.value?.forEach?.((paragraph) => {
           if (paragraph?.type == "link" && paragraph?.value?.url?.startsWith?.(EMOJI_PREFIX)) {
-            const emojiName = paragraph?.value?.text?.[0] ?? "unknownEmoji";
+            if (!paragraph.value?.url || !paragraph.value?.url?.startsWith(EMOJI_PREFIX) || args.message.content.replace(EMOJI_HYPERLINK_REGEX, "").trim() == "" || !args.message.content.includes(`](${paragraph.value.url})`))
+              return;
+            const emojiName = paragraph?.value?.text?.[0].value ?? "unknownEmoji";
             paragraph.type = "emoji";
             paragraph.value = {
               type: "custom",
@@ -4562,7 +4565,6 @@ var renderMessage_default = {
   }
 };
 // src/patches/modules/renderMessageEmbeds.ts
-var EMOJI_HYPERLINK_REGEX = /\[.*?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/\d+\.(png|webp|gif|avif|jpg|jpeg).*?\)/;
 var renderMessageEmbeds_default = {
   name: "Render Message Embeds",
   description: "Removes emoji link embeds for inline fakemoji.",
@@ -6467,6 +6469,20 @@ function loadContextMenus() {
 
 // src/global/changelog/changelog.json
 var changelog_default = {
+  "7.0.13": [
+    {
+      changes: [
+        {
+          title: "Inline Fakemoji Hotfix",
+          type: "fixed",
+          items: [
+            "Fixed hovering Inline Fakemoji from other servers can cause a render error.",
+            "Fixed regression in Inline Fakemoji bypass which caused multiple copies of the same emoji to appear with only 1 link."
+          ]
+        }
+      ]
+    }
+  ],
   "7.0.12": [
     {
       changes: [
@@ -6736,7 +6752,7 @@ var package_default = {
   name: "YABDP4Nitro",
   module: "src/index.tsx",
   type: "module",
-  version: "7.0.12",
+  version: "7.0.13",
   private: true,
   devDependencies: {
     "@types/bun": "latest"

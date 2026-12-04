@@ -240,6 +240,8 @@ export const EMOJI_URL_REGEX =
 export const HYPERLINK_EMOJI_REGEX = /\[.+?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/.+?\)/gi;
 export const BANNER_REGEX = /B\{[^}]*?\}/;
 export const IMGUR_URL_REGEX = /https?:\/\/i\.imgur\.com\/(\w+)\.(?:jpe?g|png|gif|webp)/;
+export const EMOJI_HYPERLINK_REGEX =
+	/\[.*?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/\d+\.(png|webp|gif|avif|jpg|jpeg).*?\)/;
 
 export function getBannerUrl(userId: string) {
 	const parsed = getRevealedText(userId, `\uDB40\uDC42\uDB40\uDC7B`);

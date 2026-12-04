@@ -1,9 +1,6 @@
 import { BetterDiscord } from "@shared/*";
-import { EMOJI_PREFIX } from "@utils/*";
+import {EMOJI_HYPERLINK_REGEX, EMOJI_PREFIX} from "@utils/*";
 import SettingsStore from "../../global/stores/SettingsStore.ts";
-
-const EMOJI_HYPERLINK_REGEX =
-	/\[.*?\]\(https:\/\/cdn\.discordapp\.com\/emojis\/\d+\.(png|webp|gif|avif|jpg|jpeg).*?\)/;
 
 export default {
 	name: "Render Message Embeds",

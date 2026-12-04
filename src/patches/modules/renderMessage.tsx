@@ -1,5 +1,5 @@
 import { BetterDiscord } from "@shared/*";
-import { EMOJI_ID_FROM_URL_REGEX, EMOJI_PREFIX } from "@utils/*";
+import {EMOJI_HYPERLINK_REGEX, EMOJI_ID_FROM_URL_REGEX, EMOJI_PREFIX} from "@utils/*";
 import SettingsStore from "../../global/stores/SettingsStore.ts";
 const { React } = BetterDiscord;
 
@@ -23,7 +23,14 @@ export default {
 			args?.content?.props?.parsed?.ast?.forEach?.(ast => {
 				ast?.value?.forEach?.((paragraph) => {
 					if(paragraph?.type == "link" && paragraph?.value?.url?.startsWith?.(EMOJI_PREFIX)){
-						const emojiName = paragraph?.value?.text?.[0] ?? "unknownEmoji";
+						if (
+							!paragraph.value?.url ||
+							!paragraph.value?.url?.startsWith(EMOJI_PREFIX) ||
+							args.message.content.replace(EMOJI_HYPERLINK_REGEX, "").trim() == "" ||
+							!args.message.content.includes(`](${paragraph.value.url})`)
+						)
+							return;
+						const emojiName = paragraph?.value?.text?.[0].value ?? "unknownEmoji";
 						paragraph.type = "emoji";
 						paragraph.value = {
 							"type": "custom",
