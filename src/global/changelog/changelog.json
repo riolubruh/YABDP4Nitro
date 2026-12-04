@@ -1,4 +1,18 @@
 {
+	"7.0.13": [
+		{
+			"changes": [
+				{
+					"title": "Inline Fakemoji Hotfix",
+					"type": "fixed",
+					"items": [
+						"Fixed hovering Inline Fakemoji from other servers can cause a render error.",
+						"Fixed regression in Inline Fakemoji bypass which caused multiple copies of the same emoji to appear with only 1 link."
+					]
+				}
+			]
+		}
+	],
 	"7.0.12": [
 		{
 			"changes": [
