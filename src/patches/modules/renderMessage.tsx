@@ -20,39 +20,22 @@ export default {
 		patcher.before(mod, "type", (_: any, [args]: any) => {
 			if (!SettingsStore.get("fakeInlineVencordEmotes")) return;
 
-			for (let i = 0; i < args.content.length; i++) {
-				let contentItem = args.content[i];
-				if (
-					!contentItem?.props?.title ||
-					!contentItem?.props?.href?.startsWith(EMOJI_PREFIX) ||
-					contentItem?.props?.href === contentItem?.props?.title
-				)
-					continue;
-
-				const emojiName = contentItem.props?.children[0]?.props?.children
-					? contentItem.props?.children[0]?.props?.children
-					: "unknownEmoji";
-
-				const emojiElem = (
-					<MessageEmoji
-						node={{
-							name: `:${emojiName}:`,
-							src: contentItem.props.href,
-							type: "emoji",
-							emojiId: contentItem.props.href
-								.match(EMOJI_ID_FROM_URL_REGEX)
-								.find(Boolean),
-							animated: true,
-							jumboable: false,
-						}}
-						channelId={args.message.channel_id}
-						messageId={args.message.id}
-						enableClick={true}
-					/>
-				);
-
-				args.content[i] = emojiElem;
-			}
+			args.content?.props?.parsed?.ast?.forEach?.(ast => {
+				ast?.value?.forEach?.((paragraph) => {
+					if(paragraph?.type == "link" && paragraph?.value?.url?.startsWith?.(EMOJI_PREFIX)){
+						const emojiName = paragraph?.value?.text?.[0] ?? "unknownEmoji";
+						paragraph.type = "emoji";
+						paragraph.value = {
+							"type": "custom",
+							"value": {
+								"animated": true,
+								"name": emojiName,
+								"id": paragraph.value.url.match(EMOJI_ID_FROM_URL_REGEX).find(Boolean)
+							}
+						}
+					}
+				});
+			});
 		});
 	},
 };

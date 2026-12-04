@@ -4531,7 +4531,6 @@ var unlockStickers_default = {
   }
 };
 // src/patches/modules/renderMessage.tsx
-var { React: React3 } = BetterDiscord;
 var MessageEmoji = BetterDiscord.Webpack.getByStrings(",nudgeAlignIntoViewport:!0,position:", "jumboable?", { searchExports: true });
 var renderMessage_default = {
   name: "Render Message",
@@ -4543,26 +4542,22 @@ var renderMessage_default = {
     patcher.before(mod, "type", (_, [args]) => {
       if (!SettingsStore_default.get("fakeInlineVencordEmotes"))
         return;
-      for (let i2 = 0;i2 < args.content.length; i2++) {
-        let contentItem = args.content[i2];
-        if (!contentItem?.props?.title || !contentItem?.props?.href?.startsWith(EMOJI_PREFIX) || contentItem?.props?.href === contentItem?.props?.title)
-          continue;
-        const emojiName = contentItem.props?.children[0]?.props?.children ? contentItem.props?.children[0]?.props?.children : "unknownEmoji";
-        const emojiElem = /* @__PURE__ */ React3.createElement(MessageEmoji, {
-          node: {
-            name: `:${emojiName}:`,
-            src: contentItem.props.href,
-            type: "emoji",
-            emojiId: contentItem.props.href.match(EMOJI_ID_FROM_URL_REGEX).find(Boolean),
-            animated: true,
-            jumboable: false
-          },
-          channelId: args.message.channel_id,
-          messageId: args.message.id,
-          enableClick: true
+      args.content?.props?.parsed?.ast?.forEach?.((ast) => {
+        ast?.value?.forEach?.((paragraph) => {
+          if (paragraph?.type == "link" && paragraph?.value?.url?.startsWith?.(EMOJI_PREFIX)) {
+            const emojiName = paragraph?.value?.text?.[0] ?? "unknownEmoji";
+            paragraph.type = "emoji";
+            paragraph.value = {
+              type: "custom",
+              value: {
+                animated: true,
+                name: emojiName,
+                id: paragraph.value.url.match(EMOJI_ID_FROM_URL_REGEX).find(Boolean)
+              }
+            };
+          }
         });
-        args.content[i2] = emojiElem;
-      }
+      });
     });
   }
 };
@@ -4712,7 +4707,7 @@ var clientThemes_default = {
   }
 };
 // src/patches/modules/userCallTileBg.ts
-var { React: React4 } = BetterDiscord;
+var { React: React3 } = BetterDiscord;
 var userCallTileBg_default = {
   name: "userCallTile",
   description: "3y3 banners",
@@ -4727,7 +4722,7 @@ var userCallTileBg_default = {
       const callTileBackgroundEnabled = SettingsStore_default.get("voiceTileBannerBackground");
       if (!bannerUrl || !callTileBackgroundEnabled || !ret)
         return;
-      ret.props.children && (ret.props.children = React4.cloneElement(ret.props.children, {
+      ret.props.children && (ret.props.children = React3.cloneElement(ret.props.children, {
         style: {
           backgroundImage: `url('${bannerUrl}')`,
           backgroundSize: "cover",
@@ -4739,7 +4734,7 @@ var userCallTileBg_default = {
   }
 };
 // src/patches/modules/goLiveModal.tsx
-var { React: React5, Components } = BetterDiscord;
+var { React: React4, Components } = BetterDiscord;
 var { ApplicationStreamingSettingsStore, MediaEngineStore, UserStore: UserStore4 } = BetterDiscord.Webpack.Stores;
 var FooterColumn = styled.div({
   display: "flex",
@@ -4781,15 +4776,15 @@ var ToggleRow = styled.div({
   gap: "8px",
   padding: "0 16px 16px 16px"
 });
-var AdminIcon = () => /* @__PURE__ */ React5.createElement("svg", {
+var AdminIcon = () => /* @__PURE__ */ React4.createElement("svg", {
   xmlns: "http://www.w3.org/2000/svg",
   width: "22px",
   height: "22px",
   viewBox: "0 0 24 24"
-}, /* @__PURE__ */ React5.createElement("path", {
+}, /* @__PURE__ */ React4.createElement("path", {
   d: "M0 0h24v24H0z",
   fill: "none"
-}), /* @__PURE__ */ React5.createElement("path", {
+}), /* @__PURE__ */ React4.createElement("path", {
   fill: "currentColor",
   d: "M12 12h7c-.53 4.11-3.28 7.78-7 8.92zH5V6.3l7-3.11M12 1L3 5v6c0 5.55 3.84 10.73 9 12c5.16-1.27 9-6.45 9-12V5z"
 }));
@@ -4813,7 +4808,7 @@ var MODES = [
   }
 ];
 function ConfigModal({ props, onClose, forceQuality }) {
-  const [data, setData] = React5.useState(() => SettingsStore_default.getAll());
+  const [data, setData] = React4.useState(() => SettingsStore_default.getAll());
   const commit = (key, value) => {
     setData((prev) => ({ ...prev, [key]: value }));
   };
@@ -4842,7 +4837,7 @@ function ConfigModal({ props, onClose, forceQuality }) {
     audioConnection && audioConnection?.updateVideoQuality?.apply?.(audioConnection, []);
     onClose();
   }
-  return /* @__PURE__ */ React5.createElement(GlobalModules.Modal, {
+  return /* @__PURE__ */ React4.createElement(GlobalModules.Modal, {
     actions: [
       { text: "Cancel", onClick: onClose, variant: "secondary" },
       { text: "Apply", onClick: onApply }
@@ -4854,14 +4849,14 @@ function ConfigModal({ props, onClose, forceQuality }) {
     ...props,
     onClose,
     title: "Stream Settings Configuration"
-  }, /* @__PURE__ */ React5.createElement(ModeRow, null, MODES.map(({ label, patch }) => /* @__PURE__ */ React5.createElement(Components.Button, {
+  }, /* @__PURE__ */ React4.createElement(ModeRow, null, MODES.map(({ label, patch }) => /* @__PURE__ */ React4.createElement(Components.Button, {
     key: label,
     onClick: () => applyMode(patch)
-  }, label))), /* @__PURE__ */ React5.createElement(ModalBody, null, fields.map(({ key, label }) => /* @__PURE__ */ React5.createElement(FieldWrapper, {
+  }, label))), /* @__PURE__ */ React4.createElement(ModalBody, null, fields.map(({ key, label }) => /* @__PURE__ */ React4.createElement(FieldWrapper, {
     key
-  }, /* @__PURE__ */ React5.createElement(FieldLabel, {
+  }, /* @__PURE__ */ React4.createElement(FieldLabel, {
     htmlFor: `yabd-${key}`
-  }, label), /* @__PURE__ */ React5.createElement(Components.NumberInput, {
+  }, label), /* @__PURE__ */ React4.createElement(Components.NumberInput, {
     id: `yabd-${key}`,
     initalValue: data[key],
     value: data[key],
@@ -4870,7 +4865,7 @@ function ConfigModal({ props, onClose, forceQuality }) {
   })))));
 }
 function openConfigModal(forceQuality) {
-  GlobalModules.ModalModule.openModal((props) => /* @__PURE__ */ React5.createElement(ConfigModal, {
+  GlobalModules.ModalModule.openModal((props) => /* @__PURE__ */ React4.createElement(ConfigModal, {
     forceQuality,
     props,
     onClose: props.onClose
@@ -4892,7 +4887,7 @@ function CustomFooter() {
       soundshareEnabled: currentState.soundshareEnabled
     });
   };
-  return /* @__PURE__ */ React5.createElement("div", {
+  return /* @__PURE__ */ React4.createElement("div", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -4903,12 +4898,12 @@ function CustomFooter() {
       minHeight: "38px",
       minWidth: "38px"
     }
-  }, /* @__PURE__ */ React5.createElement(IconModule.Icon, {
+  }, /* @__PURE__ */ React4.createElement(IconModule.Icon, {
     tooltip: "Configure Stream Settings",
     tooltipPosition: "top",
     onClick: () => openConfigModal(forceQuality),
     key: "balls-2",
-    icon: () => /* @__PURE__ */ React5.createElement(AdminIcon, null)
+    icon: () => /* @__PURE__ */ React4.createElement(AdminIcon, null)
   }));
 }
 var LIVE_FILTER = BetterDiscord.Webpack.Filters.bySource("GQgGHISKZ5aYqYeYhX9isDUHGw");
@@ -4942,11 +4937,11 @@ var goLiveModal_default = {
           if (SettingsStore_default.get("ResolutionSwapper")) {
             const doesExist = BetterDiscord.Utils.findInTree(footerContent, (x2) => String(x2?.key).includes("gay"));
             if (!doesExist)
-              footerContent.children[1].props.children.push(/* @__PURE__ */ React5.createElement(CustomFooter, {
+              footerContent.children[1].props.children.push(/* @__PURE__ */ React4.createElement(CustomFooter, {
                 key: "yabd-is-gay"
               }));
             const originalChildren = footerContent.children;
-            footerContent.children = /* @__PURE__ */ React5.createElement(FooterColumn, null, /* @__PURE__ */ React5.createElement(FooterRow, null, originalChildren));
+            footerContent.children = /* @__PURE__ */ React4.createElement(FooterColumn, null, /* @__PURE__ */ React4.createElement(FooterRow, null, originalChildren));
           }
           return ret;
         } catch (e) {
@@ -4959,33 +4954,33 @@ var goLiveModal_default = {
 };
 // src/ui/AccentColors.tsx
 var { UserProfileStore: UserProfileStore3, UserStore: UserStore5 } = BetterDiscord.Webpack.Stores;
-var { React: React6, Components: Components2 } = BetterDiscord;
+var { React: React5, Components: Components2 } = BetterDiscord;
 function AccentColors() {
   const CurrentUser = UserStore5.getCurrentUser();
   const currentUserProfile = UserProfileStore3.getUserProfile(CurrentUser.id);
-  const [primary, setPrimary] = React6.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[0].toString(16).padStart(6, "0")}` : "#FFCFF8");
-  const [accent, setAccent] = React6.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[1].toString(16).padStart(6, "0")}` : "#FFCFF8");
-  return /* @__PURE__ */ React6.createElement("div", null, /* @__PURE__ */ React6.createElement(Components2.Text, {
+  const [primary, setPrimary] = React5.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[0].toString(16).padStart(6, "0")}` : "#FFCFF8");
+  const [accent, setAccent] = React5.useState(currentUserProfile.themeColors ? `#${currentUserProfile.themeColors[1].toString(16).padStart(6, "0")}` : "#FFCFF8");
+  return /* @__PURE__ */ React5.createElement("div", null, /* @__PURE__ */ React5.createElement(Components2.Text, {
     style: {
       fontSize: "14px",
       fontWeight: "var(--font-weight-bold)"
     }
-  }, "Primary"), /* @__PURE__ */ React6.createElement(Components2.ColorInput, {
+  }, "Primary"), /* @__PURE__ */ React5.createElement(Components2.ColorInput, {
     value: primary,
     defaultValue: primary,
     disabled: false,
     onChange: (e) => setPrimary(e)
-  }), /* @__PURE__ */ React6.createElement("br", null), /* @__PURE__ */ React6.createElement(Components2.Text, {
+  }), /* @__PURE__ */ React5.createElement("br", null), /* @__PURE__ */ React5.createElement(Components2.Text, {
     style: {
       fontSize: "14px",
       fontWeight: "var(--font-weight-bold)"
     }
-  }, "Accent"), /* @__PURE__ */ React6.createElement(Components2.ColorInput, {
+  }, "Accent"), /* @__PURE__ */ React5.createElement(Components2.ColorInput, {
     value: accent,
     defaultValue: accent,
     disabled: false,
     onChange: (e) => setAccent(e)
-  }), /* @__PURE__ */ React6.createElement("br", null), /* @__PURE__ */ React6.createElement(Components2.Button, {
+  }), /* @__PURE__ */ React5.createElement("br", null), /* @__PURE__ */ React5.createElement(Components2.Button, {
     className: "yabd-generic-button",
     style: {
       height: "32px",
@@ -4998,9 +4993,9 @@ function AccentColors() {
   }, "Copy Colors 3y3"));
 }
 // src/ui/CustomPFP.tsx
-var { React: React7, Components: Components3 } = BetterDiscord;
+var { React: React6, Components: Components3 } = BetterDiscord;
 function CustomPFP() {
-  const [url, setUrl] = React7.useState("");
+  const [url, setUrl] = React6.useState("");
   async function handleClick() {
     if (!url.includes("imgur.com")) {
       BetterDiscord.UI.showToast("Please use Imgur!", { type: "warning" });
@@ -5009,7 +5004,7 @@ function CustomPFP() {
     let hash = await getDirectImgurHash(url);
     copyToClipboard(secondsightifyEncodeOnly(`P{${hash}}`), "3y3 copied to clipboard!");
   }
-  return /* @__PURE__ */ React7.createElement("div", null, /* @__PURE__ */ React7.createElement("input", {
+  return /* @__PURE__ */ React6.createElement("div", null, /* @__PURE__ */ React6.createElement("input", {
     className: "bd-text-input",
     placeholder: "PFP Imgur URL",
     onChange: (e) => setUrl(e.target.value),
@@ -5018,7 +5013,7 @@ function CustomPFP() {
       width: "180px",
       maxWidth: "180px"
     }
-  }), /* @__PURE__ */ React7.createElement(Components3.Button, {
+  }), /* @__PURE__ */ React6.createElement(Components3.Button, {
     onClick: handleClick,
     disabled: !url,
     style: {
@@ -5027,9 +5022,9 @@ function CustomPFP() {
   }, "Copy PFP 3y3"));
 }
 // src/ui/CustomBanner.tsx
-var { React: React8, Components: Components4 } = BetterDiscord;
+var { React: React7, Components: Components4 } = BetterDiscord;
 function CustomBanner() {
-  const [url, setUrl] = React8.useState("");
+  const [url, setUrl] = React7.useState("");
   async function handleClick() {
     if (!url.includes("imgur.com")) {
       BetterDiscord.UI.showToast("Please use Imgur!", { type: "warning" });
@@ -5038,7 +5033,7 @@ function CustomBanner() {
     let hash = await getDirectImgurHash(url);
     copyToClipboard(secondsightifyEncodeOnly(`B{${hash}}`), "3y3 copied to clipboard!");
   }
-  return /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("input", {
+  return /* @__PURE__ */ React7.createElement("div", null, /* @__PURE__ */ React7.createElement("input", {
     className: "bd-text-input",
     placeholder: "Banner Imgur URL",
     onChange: (e) => setUrl(e.target.value),
@@ -5047,7 +5042,7 @@ function CustomBanner() {
       width: "180px",
       maxWidth: "180px"
     }
-  }), /* @__PURE__ */ React8.createElement(Components4.Button, {
+  }), /* @__PURE__ */ React7.createElement(Components4.Button, {
     onClick: handleClick,
     disabled: !url,
     style: {
@@ -5056,7 +5051,7 @@ function CustomBanner() {
   }, "Copy Banner 3y3"));
 }
 // src/ui/DisplayNameStyle.tsx
-var { React: React9, Components: Components5 } = BetterDiscord;
+var { React: React8, Components: Components5 } = BetterDiscord;
 var EffectText = BetterDiscord.Webpack.getBySource("UserNameWithEffects").A;
 var { UserStore: UserStore6 } = BetterDiscord.Webpack.Stores;
 var FONTS = [
@@ -5085,7 +5080,7 @@ var EFFECTS = {
   Prism: [15724529, 2797222]
 };
 function FontButton({ onClick, selected, fontFamily: font }) {
-  return /* @__PURE__ */ React9.createElement(Components5.Button, {
+  return /* @__PURE__ */ React8.createElement(Components5.Button, {
     style: {
       fontFamily: font.name,
       color: "var(--text-default)",
@@ -5098,19 +5093,19 @@ function FontButton({ onClick, selected, fontFamily: font }) {
   }, font.name);
 }
 function ColorPalette({ color }) {
-  return /* @__PURE__ */ React9.createElement("svg", {
+  return /* @__PURE__ */ React8.createElement("svg", {
     xmlns: "http://www.w3.org/2000/svg",
     width: "20px",
     height: "20px",
     viewBox: "0 0 36 36"
-  }, /* @__PURE__ */ React9.createElement("path", {
+  }, /* @__PURE__ */ React8.createElement("path", {
     fill: color,
     d: "M32.23 14.89c-2.1-.56-4.93 1.8-6.34.3c-1.71-1.82 2.27-5.53 1.86-8.92c-.33-2.78-3.51-4.08-6.66-4.1A18.5 18.5 0 0 0 7.74 7.59c-6.64 6.59-8.07 16-1.37 22.48c6.21 6 16.61 4.23 22.67-1.4a17.7 17.7 0 0 0 4.22-6.54c1.08-2.9 1.18-6.64-1.03-7.24M9.4 10.57a2.23 2.23 0 0 1 2.87 1.21a2.22 2.22 0 0 1-1.81 2.53a2.22 2.22 0 0 1-2.87-1.21a2.23 2.23 0 0 1 1.81-2.53M5.07 20.82a2.22 2.22 0 0 1 1.82-2.53a2.22 2.22 0 0 1 2.86 1.21A2.23 2.23 0 0 1 7.94 22a2.24 2.24 0 0 1-2.87-1.18m7 8.33a2.22 2.22 0 0 1-2.87-1.21a2.23 2.23 0 0 1 1.8-2.53a2.23 2.23 0 0 1 2.87 1.21A2.22 2.22 0 0 1 12 29.15ZM15 8.26a2.23 2.23 0 0 1 1.81-2.53a2.24 2.24 0 0 1 2.87 1.21a2.22 2.22 0 0 1-1.82 2.53A2.21 2.21 0 0 1 15 8.26m5.82 22.19a2.22 2.22 0 0 1-2.87-1.21a2.23 2.23 0 0 1 1.81-2.53a2.24 2.24 0 0 1 2.87 1.21a2.22 2.22 0 0 1-1.85 2.53Zm5-10.46a3.2 3.2 0 0 1-1.69 1.76a3.5 3.5 0 0 1-1.4.3a2.78 2.78 0 0 1-2.56-1.5a2.5 2.5 0 0 1-.07-2a3.2 3.2 0 0 1 1.69-1.76a3 3 0 0 1 4 1.2a2.54 2.54 0 0 1 0 2.01Z"
   }));
 }
 function ColorSwatch({ colorKey, value, onChange, disabled, toggleDisabled }) {
-  const inputRef = React9.useRef(null);
-  return /* @__PURE__ */ React9.createElement("div", {
+  const inputRef = React8.useRef(null);
+  return /* @__PURE__ */ React8.createElement("div", {
     style: {
       display: "inline-flex",
       flexDirection: "column",
@@ -5122,7 +5117,7 @@ function ColorSwatch({ colorKey, value, onChange, disabled, toggleDisabled }) {
     onContextMenu: (e) => {
       toggleDisabled(e, colorKey);
     }
-  }, /* @__PURE__ */ React9.createElement("input", {
+  }, /* @__PURE__ */ React8.createElement("input", {
     ref: inputRef,
     type: "color",
     defaultValue: value,
@@ -5135,7 +5130,7 @@ function ColorSwatch({ colorKey, value, onChange, disabled, toggleDisabled }) {
       opacity: 0,
       pointerEvents: "none"
     }
-  }), /* @__PURE__ */ React9.createElement("div", {
+  }), /* @__PURE__ */ React8.createElement("div", {
     style: {
       width: 40,
       height: 40,
@@ -5148,9 +5143,9 @@ function ColorSwatch({ colorKey, value, onChange, disabled, toggleDisabled }) {
       boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
       transition: "background 0.15s ease, border 0.15s ease"
     }
-  }, /* @__PURE__ */ React9.createElement(ColorPalette, {
+  }, /* @__PURE__ */ React8.createElement(ColorPalette, {
     color: disabled ? "#ffffff" : "rgba(0,0,0,0.45)"
-  })), /* @__PURE__ */ React9.createElement("span", {
+  })), /* @__PURE__ */ React8.createElement("span", {
     style: {
       fontSize: 11,
       color: "#fff",
@@ -5160,7 +5155,7 @@ function ColorSwatch({ colorKey, value, onChange, disabled, toggleDisabled }) {
   }, colorKey));
 }
 function FiveGuys({ colors, onChange, renderCount = Object.keys(colors).length }) {
-  const [visualColors, setVisualColors] = React9.useState(colors);
+  const [visualColors, setVisualColors] = React8.useState(colors);
   const handleColorChange = (key, newValue) => {
     onChange({ ...colors, [key]: newValue });
     setVisualColors({ ...visualColors, [key]: newValue });
@@ -5176,7 +5171,7 @@ function FiveGuys({ colors, onChange, renderCount = Object.keys(colors).length }
     else
       onChange({ ...colors, [key]: visualColors[key] });
   };
-  return /* @__PURE__ */ React9.createElement("div", {
+  return /* @__PURE__ */ React8.createElement("div", {
     style: {
       display: "flex",
       gap: 14,
@@ -5185,7 +5180,7 @@ function FiveGuys({ colors, onChange, renderCount = Object.keys(colors).length }
       background,
       transition: "background 0.25s ease"
     }
-  }, visibleKeys.map((key) => /* @__PURE__ */ React9.createElement(ColorSwatch, {
+  }, visibleKeys.map((key) => /* @__PURE__ */ React8.createElement(ColorSwatch, {
     key,
     colorKey: key,
     disabled: !colors[key],
@@ -5195,7 +5190,7 @@ function FiveGuys({ colors, onChange, renderCount = Object.keys(colors).length }
   })));
 }
 function EffectButton({ onClick, selected, children, data, colors }) {
-  return /* @__PURE__ */ React9.createElement(Components5.Button, {
+  return /* @__PURE__ */ React8.createElement(Components5.Button, {
     style: {
       backgroundColor: "var(--control-secondary-background-default)",
       color: "var(--text-default)",
@@ -5204,7 +5199,7 @@ function EffectButton({ onClick, selected, children, data, colors }) {
       display: "inline-block"
     },
     onClick
-  }, /* @__PURE__ */ React9.createElement(EffectText, {
+  }, /* @__PURE__ */ React8.createElement(EffectText, {
     displayNameStyles: {
       colors: data.effectColors,
       fontId: 1,
@@ -5219,17 +5214,17 @@ function EffectButton({ onClick, selected, children, data, colors }) {
 function OpenDisplayNameStyleModalButton() {
   function handleClick() {
     GlobalModules.ModalModule.openModal((props) => {
-      return /* @__PURE__ */ React9.createElement(GlobalModules.Modal, {
+      return /* @__PURE__ */ React8.createElement(GlobalModules.Modal, {
         notice: {
           type: "warning",
           message: GlobalModules.SimpleMarkdownWrapper.parse("Right-click to toggle a color in the gradient. Please be warned that when using Gummy or Prism, it can be up to 150 characters!")
         },
         title: "Change Display Name Style",
         ...props
-      }, /* @__PURE__ */ React9.createElement(DisplayNameStyle, null));
+      }, /* @__PURE__ */ React8.createElement(DisplayNameStyle, null));
     });
   }
-  return /* @__PURE__ */ React9.createElement(Components5.Button, {
+  return /* @__PURE__ */ React8.createElement(Components5.Button, {
     onClick: handleClick
   }, "Change");
 }
@@ -5237,9 +5232,9 @@ function DisplayNameStyle() {
   const UserNameWithEffects = wpGet(BetterDiscord.Webpack.Filters.bySource("UserNameWithEffects"), {
     declaration: (x2) => String(x2.type).includes("UserNameWithEffects")
   });
-  const [fontId, setFontId] = React9.useState(11);
-  const [effectId, setEffectId] = React9.useState(0);
-  const [colors, setColors] = React9.useState({
+  const [fontId, setFontId] = React8.useState(11);
+  const [effectId, setEffectId] = React8.useState(0);
+  const [colors, setColors] = React8.useState({
     primary: "#ffffff",
     secondary: "#ffffff",
     accent: "#ffffff",
@@ -5248,9 +5243,9 @@ function DisplayNameStyle() {
   });
   const renderCount = effectId === 5 || effectId === 6 ? 5 : effectId === 1 ? 2 : 1;
   const activeColors = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x2) => parseInt(x2.replace("#", "0x"), 16));
-  return /* @__PURE__ */ React9.createElement("div", null, /* @__PURE__ */ React9.createElement("div", {
+  return /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("div", {
     style: { fontSize: "25px", marginBottom: "10px" }
-  }, /* @__PURE__ */ React9.createElement(UserNameWithEffects, {
+  }, /* @__PURE__ */ React8.createElement(UserNameWithEffects, {
     userName: UserStore6.getCurrentUser().globalName,
     loop: true,
     shouldWrap: false,
@@ -5261,29 +5256,29 @@ function DisplayNameStyle() {
       effectId: effectId + 1,
       fontId
     }
-  })), /* @__PURE__ */ React9.createElement(Components5.Text, null, "Font"), Object.values(FONTS).map((font) => /* @__PURE__ */ React9.createElement(FontButton, {
+  })), /* @__PURE__ */ React8.createElement(Components5.Text, null, "Font"), Object.values(FONTS).map((font) => /* @__PURE__ */ React8.createElement(FontButton, {
     key: font.id,
     fontFamily: font,
     selected: fontId == font.id,
     onClick: () => setFontId(font.id)
-  })), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(Components5.Text, null, "Effect"), Object.entries(EFFECTS).map((effect, i2) => {
+  })), /* @__PURE__ */ React8.createElement("br", null), /* @__PURE__ */ React8.createElement("br", null), /* @__PURE__ */ React8.createElement(Components5.Text, null, "Effect"), Object.entries(EFFECTS).map((effect, i2) => {
     const data = {
       effectName: effect[0],
       effectColors: effect[1],
       effectId: i2
     };
-    return /* @__PURE__ */ React9.createElement(EffectButton, {
+    return /* @__PURE__ */ React8.createElement(EffectButton, {
       key: i2,
       onClick: () => setEffectId(i2),
       selected: effectId === i2,
       data,
       colors: data.effectColors
     }, data.effectName);
-  }), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(FiveGuys, {
+  }), /* @__PURE__ */ React8.createElement("br", null), /* @__PURE__ */ React8.createElement(FiveGuys, {
     colors,
     onChange: setColors,
     renderCount
-  }), /* @__PURE__ */ React9.createElement("br", null), /* @__PURE__ */ React9.createElement(Components5.Button, {
+  }), /* @__PURE__ */ React8.createElement("br", null), /* @__PURE__ */ React8.createElement(Components5.Button, {
     onClick: () => {
       const colorString = Object.values(colors).filter(Boolean).slice(0, renderCount).map((x2) => parseInt(x2.replace("#", ""), 16)).join(",");
       copyToClipboard(secondsightifyEncodeOnly(`S{${fontId},${effectId + 1},${colorString}}`), "3y3 copied to clipboard!");
@@ -5391,18 +5386,18 @@ var ShopCollectiblesStore_default = new class ShopCollectiblesStore extends Bett
 };
 
 // src/ui/ProfileEffects.tsx
-var { Components: Components6, React: React10 } = BetterDiscord;
-var { useState: useState2 } = React10;
+var { Components: Components6, React: React9 } = BetterDiscord;
+var { useState: useState2 } = React9;
 function OpenProfileEffectModalButton() {
   function handleClick() {
     GlobalModules.ModalModule.openModal((props) => {
-      return /* @__PURE__ */ React10.createElement(GlobalModules.Modal, {
+      return /* @__PURE__ */ React9.createElement(GlobalModules.Modal, {
         title: "Change Profile Effect",
         ...props
-      }, /* @__PURE__ */ React10.createElement(ProfileEffects, null));
+      }, /* @__PURE__ */ React9.createElement(ProfileEffects, null));
     });
   }
-  return /* @__PURE__ */ React10.createElement(Components6.Button, {
+  return /* @__PURE__ */ React9.createElement(Components6.Button, {
     onClick: handleClick
   }, "Change");
 }
@@ -5419,9 +5414,9 @@ function CustomSkuTextInput({ skuId, setSkuId }) {
       setSkuId(null);
     }
   }
-  return /* @__PURE__ */ React10.createElement("div", {
+  return /* @__PURE__ */ React9.createElement("div", {
     style: { marginBottom: "8px" }
-  }, /* @__PURE__ */ React10.createElement(Components6.TextInput, {
+  }, /* @__PURE__ */ React9.createElement(Components6.TextInput, {
     placeholder: "Custom SKU ID... (enter to copy)",
     defaultValue: skuId ?? customSkuTextBox,
     value: skuId ?? customSkuTextBox,
@@ -5436,7 +5431,7 @@ function ProfileEffect({ product, setSkuId }) {
   const skuId = product.sku_id;
   const src = product.thumbnailPreviewSrc;
   const title = product.title;
-  return /* @__PURE__ */ React10.createElement("img", {
+  return /* @__PURE__ */ React9.createElement("img", {
     onClick: () => {
       setSkuId(skuId);
       copyProfileEffect3y3(skuId);
@@ -5457,16 +5452,16 @@ function Category({ skuId, query, setSkuId }) {
   const category = ShopCollectiblesStore_default.getCategory(skuId);
   const products = ShopCollectiblesStore_default.getProfileEffects(skuId);
   const filteredProducts = products?.filter?.((product) => product?.title?.toLowerCase?.()?.includes?.(query.toLowerCase()) || product?.accessibilityLabel?.toLowerCase?.()?.includes?.(query.toLowerCase()));
-  return /* @__PURE__ */ React10.createElement("div", {
+  return /* @__PURE__ */ React9.createElement("div", {
     style: {
       display: "inline-block",
       backgroundColor: "var(--background-base-lower)",
       borderRadius: "10px",
       margin: "5px 0px"
     }
-  }, filteredProducts?.length ? /* @__PURE__ */ React10.createElement(Components6.Text, {
+  }, filteredProducts?.length ? /* @__PURE__ */ React9.createElement(Components6.Text, {
     style: { fontSize: "16px", fontWeight: "bold", margin: "10px 8px" }
-  }, category?.name) : null, filteredProducts?.map((x2) => /* @__PURE__ */ React10.createElement(ProfileEffect, {
+  }, category?.name) : null, filteredProducts?.map((x2) => /* @__PURE__ */ React9.createElement(ProfileEffect, {
     product: x2,
     setSkuId
   })));
@@ -5476,10 +5471,10 @@ function ProfileEffects() {
   const [skuId, setSkuId] = useState2("");
   const Collections = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getCategories());
   const advancedProfileCustomization = SettingsStore_default.get("advancedProfileCustomization");
-  return /* @__PURE__ */ React10.createElement("div", null, advancedProfileCustomization ? /* @__PURE__ */ React10.createElement(CustomSkuTextInput, {
+  return /* @__PURE__ */ React9.createElement("div", null, advancedProfileCustomization ? /* @__PURE__ */ React9.createElement(CustomSkuTextInput, {
     setSkuId,
     skuId
-  }) : null, /* @__PURE__ */ React10.createElement(Components6.SearchInput, {
+  }) : null, /* @__PURE__ */ React9.createElement(Components6.SearchInput, {
     defaultValue: query,
     placeholder: "Search...",
     onChange: (e) => setQuery(e),
@@ -5487,7 +5482,7 @@ function ProfileEffects() {
       backgroundColor: `var(--control-secondary-background-default)`
     }
   }), Collections.map((id) => {
-    return /* @__PURE__ */ React10.createElement(Category, {
+    return /* @__PURE__ */ React9.createElement(Category, {
       skuId: id,
       query,
       setSkuId
@@ -5495,20 +5490,20 @@ function ProfileEffects() {
   }));
 }
 // src/ui/AvatarDecorations.tsx
-var { Components: Components7, React: React11, Webpack: Webpack2 } = BetterDiscord;
-var { useState: useState3, useMemo: useMemo2, useCallback: useCallback2 } = React11;
+var { Components: Components7, React: React10, Webpack: Webpack2 } = BetterDiscord;
+var { useState: useState3, useMemo: useMemo2, useCallback: useCallback2 } = React10;
 var { UserStore: UserStore7 } = Webpack2.Stores;
 var ProductDisplayer = wpGetProxy(Webpack2.Filters.byStrings("),{avatarDecorationSrc:", ",avatarSrcOverride:"), { searchExports: true });
 function OpenAvatarDecorationModalButton() {
   function handleClick() {
     GlobalModules.ModalModule.openModal((props) => {
-      return /* @__PURE__ */ React11.createElement(GlobalModules.Modal, {
+      return /* @__PURE__ */ React10.createElement(GlobalModules.Modal, {
         title: "Change Avatar Decorations",
         ...props
-      }, /* @__PURE__ */ React11.createElement(AvatarDecorations, null));
+      }, /* @__PURE__ */ React10.createElement(AvatarDecorations, null));
     });
   }
-  return /* @__PURE__ */ React11.createElement(Components7.Button, {
+  return /* @__PURE__ */ React10.createElement(Components7.Button, {
     onClick: handleClick
   }, "Change");
 }
@@ -5523,13 +5518,13 @@ function AvatarDecoration({ product, setSkuId }) {
     setSkuId(skuId);
     copyAvatarDecoration3y3(skuId);
   }
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     onMouseOver: () => setHovered(true),
     onMouseLeave: () => setHovered(false),
     onClick: handleClick,
     title: product.productName,
     style: { cursor: "pointer" }
-  }, /* @__PURE__ */ React11.createElement(ProductDisplayer, {
+  }, /* @__PURE__ */ React10.createElement(ProductDisplayer, {
     isHighlighted: hovered,
     item: decorationItem,
     user: UserStore7.getCurrentUser(),
@@ -5540,13 +5535,13 @@ function InvalidProductDisplay({ product, setSkuId }) {
   const [hovered, setHovered] = useState3(false);
   const skuId = product.sku_id;
   const decorationItem = { ...product, skuId: product.sku_id };
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     onMouseOver: () => setHovered(true),
     onMouseLeave: () => setHovered(false),
     onClick: () => copyAvatarDecoration3y3(skuId),
     title: product.name,
     style: { cursor: "pointer" }
-  }, /* @__PURE__ */ React11.createElement(ProductDisplayer, {
+  }, /* @__PURE__ */ React10.createElement(ProductDisplayer, {
     avatarSize: "SIZE_72",
     isHighlighted: hovered,
     item: decorationItem,
@@ -5569,7 +5564,7 @@ function Category2({
   }, [products, query]);
   if (!filteredProducts.length)
     return null;
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -5578,19 +5573,19 @@ function Category2({
       margin: "5px 0px",
       padding: "8px"
     }
-  }, /* @__PURE__ */ React11.createElement(Components7.Text, {
+  }, /* @__PURE__ */ React10.createElement(Components7.Text, {
     style: {
       fontSize: "16px",
       fontWeight: "bold",
       margin: "0 0 8px 0"
     }
-  }, category?.name), /* @__PURE__ */ React11.createElement("div", {
+  }, category?.name), /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))",
       gap: "8px"
     }
-  }, filteredProducts.map((x2) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
+  }, filteredProducts.map((x2) => /* @__PURE__ */ React10.createElement(AvatarDecoration, {
     key: x2.sku_id,
     product: x2,
     setSkuId
@@ -5610,7 +5605,7 @@ function QuestCategory({
   }, [questDecorations, query]);
   if (!filteredProducts.length)
     return null;
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -5619,19 +5614,19 @@ function QuestCategory({
       margin: "5px 0px",
       padding: "8px"
     }
-  }, /* @__PURE__ */ React11.createElement(Components7.Text, {
+  }, /* @__PURE__ */ React10.createElement(Components7.Text, {
     style: {
       fontSize: "16px",
       fontWeight: "bold",
       margin: "0 0 8px 0"
     }
-  }, "Quests"), /* @__PURE__ */ React11.createElement("div", {
+  }, "Quests"), /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))",
       gap: "8px"
     }
-  }, filteredProducts.map((x2) => /* @__PURE__ */ React11.createElement(AvatarDecoration, {
+  }, filteredProducts.map((x2) => /* @__PURE__ */ React10.createElement(AvatarDecoration, {
     key: x2.sku_id,
     product: x2,
     setSkuId
@@ -5651,7 +5646,7 @@ function InvalidCategory({
   }, [category, query]);
   if (!filteredProducts.length)
     return null;
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -5660,19 +5655,19 @@ function InvalidCategory({
       margin: "5px 0px",
       padding: "8px"
     }
-  }, /* @__PURE__ */ React11.createElement(Components7.Text, {
+  }, /* @__PURE__ */ React10.createElement(Components7.Text, {
     style: {
       fontSize: "16px",
       fontWeight: "bold",
       margin: "0 0 8px 0"
     }
-  }, category?.name, " (Offsale)"), /* @__PURE__ */ React11.createElement("div", {
+  }, category?.name, " (Offsale)"), /* @__PURE__ */ React10.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fill, minmax(70px, 1fr))",
       gap: "8px"
     }
-  }, filteredProducts.map((product) => /* @__PURE__ */ React11.createElement(InvalidProductDisplay, {
+  }, filteredProducts.map((product) => /* @__PURE__ */ React10.createElement(InvalidProductDisplay, {
     key: product.sku_id,
     product,
     setSkuId
@@ -5682,7 +5677,7 @@ function Invalid({ query, setSkuId }) {
   const categories = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getInvalids().map((x2) => ShopCollectiblesStore_default.getInvalid(x2)).filter(Boolean));
   if (!categories?.length)
     return null;
-  return /* @__PURE__ */ React11.createElement("div", null, categories.map((x2) => /* @__PURE__ */ React11.createElement(InvalidCategory, {
+  return /* @__PURE__ */ React10.createElement("div", null, categories.map((x2) => /* @__PURE__ */ React10.createElement(InvalidCategory, {
     key: x2.id,
     category: x2,
     query,
@@ -5702,9 +5697,9 @@ function CustomSkuTextInput2({ skuId, setSkuId }) {
       setSkuId(null);
     }
   }
-  return /* @__PURE__ */ React11.createElement("div", {
+  return /* @__PURE__ */ React10.createElement("div", {
     style: { marginBottom: "8px" }
-  }, /* @__PURE__ */ React11.createElement(Components7.TextInput, {
+  }, /* @__PURE__ */ React10.createElement(Components7.TextInput, {
     placeholder: "Custom SKU ID... (enter to copy)",
     defaultValue: skuId ?? customSkuTextBox,
     value: skuId ?? customSkuTextBox,
@@ -5718,10 +5713,10 @@ function AvatarDecorations() {
   const advancedProfileCustomization = SettingsStore_default.get("advancedProfileCustomization");
   const Collections = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getCategories());
   const questDecorations = BetterDiscord.Hooks.useStateFromStores([ShopCollectiblesStore_default], () => ShopCollectiblesStore_default.getQuestAvatarDecorations());
-  return /* @__PURE__ */ React11.createElement("div", null, advancedProfileCustomization ? /* @__PURE__ */ React11.createElement(CustomSkuTextInput2, {
+  return /* @__PURE__ */ React10.createElement("div", null, advancedProfileCustomization ? /* @__PURE__ */ React10.createElement(CustomSkuTextInput2, {
     skuId,
     setSkuId
-  }) : null, /* @__PURE__ */ React11.createElement(Components7.SearchInput, {
+  }) : null, /* @__PURE__ */ React10.createElement(Components7.SearchInput, {
     value: query,
     defaultValue: "",
     placeholder: "Search decorations...",
@@ -5729,23 +5724,23 @@ function AvatarDecorations() {
     style: {
       backgroundColor: "var(--control-secondary-background-default)"
     }
-  }), Collections?.map((id) => /* @__PURE__ */ React11.createElement(Category2, {
+  }), Collections?.map((id) => /* @__PURE__ */ React10.createElement(Category2, {
     key: id,
     skuId: id,
     query,
     setSkuId
-  })), /* @__PURE__ */ React11.createElement(QuestCategory, {
+  })), /* @__PURE__ */ React10.createElement(QuestCategory, {
     query,
     questDecorations,
     setSkuId
-  }), /* @__PURE__ */ React11.createElement(Invalid, {
+  }), /* @__PURE__ */ React10.createElement(Invalid, {
     query,
     setSkuId
   }));
 }
 // src/ui/Nameplates.tsx
-var { React: React12, Components: Components8 } = BetterDiscord;
-var Nameplate = React12.lazy(async () => ({
+var { React: React11, Components: Components8 } = BetterDiscord;
+var Nameplate = React11.lazy(async () => ({
   default: await wpWaitWithTimeout(BetterDiscord.Webpack.Filters.bySource(".x5CoXR),className:"), {
     timeout: 1e4,
     declaration: (x2) => String(x2).includes(".x5CoXR),className:")
@@ -5753,15 +5748,15 @@ var Nameplate = React12.lazy(async () => ({
 }));
 var { UserStore: UserStore8 } = BetterDiscord.Webpack.Stores;
 // src/ui/ProfileFrames.tsx
-var { React: React13, Components: Components9 } = BetterDiscord;
-var ProfileFrameElem = React13.lazy(async () => ({
+var { React: React12, Components: Components9 } = BetterDiscord;
+var ProfileFrameElem = React12.lazy(async () => ({
   default: await wpWaitWithTimeout(BetterDiscord.Webpack.Filters.bySource("let{profileFrame:"), {
     timeout: 1e4,
     declaration: (x2) => String(x2).includes("let{profileFrame:")
   })
 }));
 // src/patches/modules/UserProfileV2.tsx
-var { React: React14, Components: Components10 } = BetterDiscord;
+var { React: React13, Components: Components10 } = BetterDiscord;
 var { UserStore: UserStore9 } = BetterDiscord.Webpack.Stores;
 var GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot?");
 var Scroller = styled.div({
@@ -5801,18 +5796,18 @@ var CardLabel = styled.div({
 function CustomSettingsTab() {
   const isDeveloper = BadgesStore_default.isImportant(UserStore9.getCurrentUser().id);
   const advancedProfileCustomization = SettingsStore_default.get("advancedProfileCustomization");
-  const [devText, setDevText] = React14.useState("");
-  return /* @__PURE__ */ React14.createElement(Scroller, null, /* @__PURE__ */ React14.createElement(Grid, null, /* @__PURE__ */ React14.createElement(CardTop, {
+  const [devText, setDevText] = React13.useState("");
+  return /* @__PURE__ */ React13.createElement(Scroller, null, /* @__PURE__ */ React13.createElement(Grid, null, /* @__PURE__ */ React13.createElement(CardTop, {
     style: { gridColumn: "span 2" }
-  }, /* @__PURE__ */ React14.createElement(CardLabel, null, "Theme Colors"), /* @__PURE__ */ React14.createElement(AccentColors, null)), /* @__PURE__ */ React14.createElement(Card, null, /* @__PURE__ */ React14.createElement(CardLabel, null, "Custom PFP"), /* @__PURE__ */ React14.createElement(CustomPFP, null)), /* @__PURE__ */ React14.createElement(Card, null, /* @__PURE__ */ React14.createElement(CardLabel, null, "Custom Banner"), /* @__PURE__ */ React14.createElement(CustomBanner, null)), /* @__PURE__ */ React14.createElement(Card, null, /* @__PURE__ */ React14.createElement(CardLabel, null, "Display Name Style"), /* @__PURE__ */ React14.createElement(OpenDisplayNameStyleModalButton, null)), /* @__PURE__ */ React14.createElement(Card, null, /* @__PURE__ */ React14.createElement(CardLabel, null, "Profile Effect"), /* @__PURE__ */ React14.createElement(OpenProfileEffectModalButton, null)), /* @__PURE__ */ React14.createElement(Card, null, /* @__PURE__ */ React14.createElement(CardLabel, null, "Avatar Decoration"), /* @__PURE__ */ React14.createElement(OpenAvatarDecorationModalButton, null)), isDeveloper || advancedProfileCustomization ? /* @__PURE__ */ React14.createElement(Card, {
+  }, /* @__PURE__ */ React13.createElement(CardLabel, null, "Theme Colors"), /* @__PURE__ */ React13.createElement(AccentColors, null)), /* @__PURE__ */ React13.createElement(Card, null, /* @__PURE__ */ React13.createElement(CardLabel, null, "Custom PFP"), /* @__PURE__ */ React13.createElement(CustomPFP, null)), /* @__PURE__ */ React13.createElement(Card, null, /* @__PURE__ */ React13.createElement(CardLabel, null, "Custom Banner"), /* @__PURE__ */ React13.createElement(CustomBanner, null)), /* @__PURE__ */ React13.createElement(Card, null, /* @__PURE__ */ React13.createElement(CardLabel, null, "Display Name Style"), /* @__PURE__ */ React13.createElement(OpenDisplayNameStyleModalButton, null)), /* @__PURE__ */ React13.createElement(Card, null, /* @__PURE__ */ React13.createElement(CardLabel, null, "Profile Effect"), /* @__PURE__ */ React13.createElement(OpenProfileEffectModalButton, null)), /* @__PURE__ */ React13.createElement(Card, null, /* @__PURE__ */ React13.createElement(CardLabel, null, "Avatar Decoration"), /* @__PURE__ */ React13.createElement(OpenAvatarDecorationModalButton, null)), isDeveloper || advancedProfileCustomization ? /* @__PURE__ */ React13.createElement(Card, {
     style: { gridColumn: "span 2" }
-  }, /* @__PURE__ */ React14.createElement(CardLabel, null, "Developer"), /* @__PURE__ */ React14.createElement("div", {
+  }, /* @__PURE__ */ React13.createElement(CardLabel, null, "Developer"), /* @__PURE__ */ React13.createElement("div", {
     style: { display: "flex", gap: "8px", width: "100%" }
-  }, /* @__PURE__ */ React14.createElement(Components10.TextInput, {
+  }, /* @__PURE__ */ React13.createElement(Components10.TextInput, {
     value: devText,
     onChange: setDevText,
     style: { flex: 1 }
-  }), /* @__PURE__ */ React14.createElement(Components10.Button, {
+  }), /* @__PURE__ */ React13.createElement(Components10.Button, {
     onClick: () => {
       copyToClipboard(secondsightifyEncodeOnly(devText), "Copied encoded text to clipboard!");
     }
@@ -5832,7 +5827,7 @@ var UserProfileV2_default = {
     const upsell2 = GoLiveModalV2UpsellMod ? getKey(GoLiveModalV2UpsellMod.declarations, BetterDiscord.Webpack.Filters.byStrings("trialOffer:", "return null==")) : undefined;
     patcher.after(module2.module, module2.key, (a, [args], callback) => {
       if (args.section == "YABDP4Nitro") {
-        return /* @__PURE__ */ React14.createElement(CustomSettingsTab, null);
+        return /* @__PURE__ */ React13.createElement(CustomSettingsTab, null);
       }
       return callback;
     });
@@ -5906,7 +5901,7 @@ var canUserUse_default = {
   }
 };
 // src/patches/modules/customClientThemes.tsx
-var { React: React15, Components: Components11 } = BetterDiscord;
+var { React: React14, Components: Components11 } = BetterDiscord;
 var CustomClientThemePanelState = BetterDiscord.Webpack.getMangled(BetterDiscord.Webpack.Filters.bySource("CLIENT_THEMES_EDITOR", "activePanel", "SHARE_MESSAGE"), {
   state: (x2) => x2?.setState
 });
@@ -5925,14 +5920,14 @@ var customClientThemes_default = {
           raw: true
         });
         const onSaveTheme = BetterDiscord.Utils.findInTree(ret, (x2) => x2?.onSaveTheme);
-        ret.props.children[1] = /* @__PURE__ */ React15.createElement("div", {
+        ret.props.children[1] = /* @__PURE__ */ React14.createElement("div", {
           style: {
             display: "flex",
             gap: "10px",
             padding: "16px 15px",
             borderTop: "1px solid var(--border-subtle)"
           }
-        }, ShareThemeButton ? /* @__PURE__ */ React15.createElement(ShareThemeButton, null) : null, /* @__PURE__ */ React15.createElement(Components11.Button, {
+        }, ShareThemeButton ? /* @__PURE__ */ React14.createElement(ShareThemeButton, null) : null, /* @__PURE__ */ React14.createElement(Components11.Button, {
           onClick: (e) => {
             CustomClientThemePanelState.state.setState(CustomClientThemePanelState.state.getInitialState());
             finale.modules[0].openUserSettings("appearance_panel");
@@ -5940,14 +5935,14 @@ var customClientThemes_default = {
           style: {
             backgroundColor: "var(--control-secondary-background-default)"
           }
-        }, /* @__PURE__ */ React15.createElement(Components11.Text, {
+        }, /* @__PURE__ */ React14.createElement(Components11.Text, {
           style: {
             fontSize: "16px",
             fontWeight: "500"
           }
-        }, "Back")), /* @__PURE__ */ React15.createElement(Components11.Button, {
+        }, "Back")), /* @__PURE__ */ React14.createElement(Components11.Button, {
           onClick: (e) => onSaveTheme.onSaveTheme(e)
-        }, /* @__PURE__ */ React15.createElement(Components11.Text, {
+        }, /* @__PURE__ */ React14.createElement(Components11.Text, {
           style: {
             fontSize: "16px",
             fontWeight: "500"
@@ -6094,7 +6089,7 @@ var blockedUserContext_default = {
   }
 };
 // src/patches/modules/dev.tsx
-var React16 = BetterDiscord.React;
+var React15 = BetterDiscord.React;
 var DELAY_MS = 5000;
 var NOT_STAFF_WARNING_FILTER = BetterDiscord.Webpack.Filters.bySource(".NOT_STAFF_WARNING})");
 var { UserStore: UserStore10, UserProfileStore: UserProfileStore4, SelectedGuildStore: SelectedGuildStore4 } = BetterDiscord.Webpack.Stores;
@@ -6133,7 +6128,7 @@ var dev_default = {
         return res;
       if (!res.props.badges.find((x2) => x2.key.includes("yabd")) && (BadgesStore_default.check(user.id) || BadgesStore_default.isImportant(user.id))) {
         const badges = BadgesStore_default.returnRespondingBadges(user.id);
-        res.props.badges.unshift(...badges.map((x2) => /* @__PURE__ */ React16.createElement("img", {
+        res.props.badges.unshift(...badges.map((x2) => /* @__PURE__ */ React15.createElement("img", {
           key: `yabd-${x2.id}`,
           height: "16px",
           width: "16px",
@@ -6156,7 +6151,7 @@ __export(exports_contextMenus, {
 });
 
 // src/patches/contextMenus/message.tsx
-var { React: React17 } = BetterDiscord;
+var { React: React16 } = BetterDiscord;
 var DiscordNativeModule = BetterDiscord.Webpack.getByKeys("purgeMemory");
 var message_default = {
   id: "message",
@@ -6196,20 +6191,20 @@ var message_default = {
         DiscordNativeModule.purgeMemory();
       }, 1000);
     }
-    const Menu = /* @__PURE__ */ React17.createElement(BetterDiscord.ContextMenu.Item, {
+    const Menu = /* @__PURE__ */ React16.createElement(BetterDiscord.ContextMenu.Item, {
       onClose: CloseAllContextMenus,
       action: startDownload,
       leadingAccessory: {
         type: "icon",
-        icon: () => /* @__PURE__ */ React17.createElement(Icon, {
+        icon: () => /* @__PURE__ */ React16.createElement(Icon, {
           width: "22",
           icon: "mdi:download"
         })
       },
-      label: /* @__PURE__ */ React17.createElement(ContextMenuWrapper, null, /* @__PURE__ */ React17.createElement(ContextMenuLabel, null), /* @__PURE__ */ React17.createElement("span", null, "Download Attachment(s)")),
+      label: /* @__PURE__ */ React16.createElement(ContextMenuWrapper, null, /* @__PURE__ */ React16.createElement(ContextMenuLabel, null), /* @__PURE__ */ React16.createElement("span", null, "Download Attachment(s)")),
       id: "yabdp4nitro-download-attachments"
     });
-    const Sep = /* @__PURE__ */ React17.createElement(BetterDiscord.ContextMenu.Separator, null);
+    const Sep = /* @__PURE__ */ React16.createElement(BetterDiscord.ContextMenu.Separator, null);
     attachmentsLmao.length > 0 && res.props.children.props.children.push(Sep, Menu);
   }
 };
@@ -6476,12 +6471,13 @@ var changelog_default = {
     {
       changes: [
         {
-          title: "Unlock fixes",
+          title: "Various Fixes",
           type: "fixed",
           items: [
             "Fixed canUserUse patch not working, resulting in multiple bypasses not working.",
             "Fixed Soundmojis not working due to overriding to the incorrect variant ID as Discord changed it.",
-            "Fixed Enable Clips Experiments doing nothing. Now it overrides some experiments, though it doesn't do anything yet."
+            "Fixed Enable Clips Experiments doing nothing. Now it overrides some experiments, though it doesn't do anything yet.",
+            "Fixed Fake Inline Hyperlink Emotes not working."
           ]
         },
         {
@@ -6808,38 +6804,38 @@ function startChangelog(sourceVersion) {
 }
 
 // src/ui/Debug.tsx
-var { React: React18 } = BetterDiscord;
+var { React: React17 } = BetterDiscord;
 var LEVEL_COLOR = { warn: "#f0b232", error: "#f23f43" };
 function DebugPanel() {
-  const [snapshot, setSnapshot] = React18.useState(getDebugSnapshot());
-  React18.useEffect(() => {
+  const [snapshot, setSnapshot] = React17.useState(getDebugSnapshot());
+  React17.useEffect(() => {
     const id = setInterval(() => setSnapshot(getDebugSnapshot()), 1000);
     return () => clearInterval(id);
   }, []);
   const { log: log2, patches, stillPending } = snapshot;
   const patchEntries = Object.entries(patches);
-  return /* @__PURE__ */ React18.createElement("div", {
+  return /* @__PURE__ */ React17.createElement("div", {
     style: { display: "flex", flexDirection: "column", gap: 14, fontSize: 13 }
-  }, !!stillPending.length && /* @__PURE__ */ React18.createElement(Section, {
+  }, !!stillPending.length && /* @__PURE__ */ React17.createElement(Section, {
     title: `Still Hanging (${stillPending.length})`
-  }, stillPending.map((p) => /* @__PURE__ */ React18.createElement(Row, {
+  }, stillPending.map((p) => /* @__PURE__ */ React17.createElement(Row, {
     key: p.label,
     left: p.label,
     right: `${(p.elapsedMs / 1000).toFixed(1)}s`,
     color: "#f0b232"
-  }))), /* @__PURE__ */ React18.createElement(Section, {
+  }))), /* @__PURE__ */ React17.createElement(Section, {
     title: `Patches (${patchEntries.length})`,
     empty: "No patches have loaded yet."
-  }, patchEntries.map(([name, s]) => /* @__PURE__ */ React18.createElement(Row, {
+  }, patchEntries.map(([name, s]) => /* @__PURE__ */ React17.createElement(Row, {
     key: name,
     left: name,
     right: s.ok ? `${s.ms}ms` : "failed",
     color: s.ok ? "#23a55a" : "#f23f43",
     sub: s.error
-  }))), /* @__PURE__ */ React18.createElement(Section, {
+  }))), /* @__PURE__ */ React17.createElement(Section, {
     title: `Log (${log2.length})`,
     empty: "No warnings or errors — looking good."
-  }, [...log2].reverse().map((e, i2) => /* @__PURE__ */ React18.createElement(Row, {
+  }, [...log2].reverse().map((e, i2) => /* @__PURE__ */ React17.createElement(Row, {
     key: i2,
     left: e.msg,
     right: `+${e.t}ms`,
@@ -6847,8 +6843,8 @@ function DebugPanel() {
   }))));
 }
 function Section({ title, children, empty }) {
-  const items = React18.Children.toArray(children).filter(Boolean);
-  return /* @__PURE__ */ React18.createElement("div", null, /* @__PURE__ */ React18.createElement("div", {
+  const items = React17.Children.toArray(children).filter(Boolean);
+  return /* @__PURE__ */ React17.createElement("div", null, /* @__PURE__ */ React17.createElement("div", {
     style: {
       color: "var(--text-muted)",
       fontWeight: 600,
@@ -6857,29 +6853,29 @@ function Section({ title, children, empty }) {
       fontSize: 11,
       letterSpacing: 0.3
     }
-  }, title), items.length ? /* @__PURE__ */ React18.createElement("div", {
+  }, title), items.length ? /* @__PURE__ */ React17.createElement("div", {
     style: { display: "flex", flexDirection: "column", gap: 2, maxHeight: 240, overflowY: "auto" }
-  }, items) : empty && /* @__PURE__ */ React18.createElement("div", {
+  }, items) : empty && /* @__PURE__ */ React17.createElement("div", {
     style: { color: "var(--text-muted)", fontSize: 12, fontStyle: "italic" }
   }, empty));
 }
 function Row({ left, right, color, sub }) {
-  return /* @__PURE__ */ React18.createElement("div", {
+  return /* @__PURE__ */ React17.createElement("div", {
     style: { padding: "6px 8px", borderRadius: 4 }
-  }, /* @__PURE__ */ React18.createElement("div", {
+  }, /* @__PURE__ */ React17.createElement("div", {
     style: { display: "flex", justifyContent: "space-between", gap: 8 }
-  }, /* @__PURE__ */ React18.createElement("span", {
+  }, /* @__PURE__ */ React17.createElement("span", {
     style: { color: "var(--text-normal)", wordBreak: "break-word" }
-  }, left), /* @__PURE__ */ React18.createElement("span", {
+  }, left), /* @__PURE__ */ React17.createElement("span", {
     style: { color, flexShrink: 0, fontFamily: "var(--font-code)" }
-  }, right)), sub && /* @__PURE__ */ React18.createElement("div", {
+  }, right)), sub && /* @__PURE__ */ React17.createElement("div", {
     style: { color: "var(--text-muted)", fontSize: 11, marginTop: 2, wordBreak: "break-word" }
   }, sub));
 }
 
 // src/index.tsx
 var { Components: Components12 } = BetterDiscord;
-var { React: React19 } = BetterDiscord;
+var { React: React18 } = BetterDiscord;
 var { UserStore: UserStore12, ApexExperimentStore, OverridePremiumTypeStore: OverridePremiumTypeStore2 } = BetterDiscord.Webpack.Stores;
 var SettingsSchema = [
   {
@@ -7310,11 +7306,11 @@ var SettingsSchema = [
       const update = (patch) => {
         onChange({ link, type, ...patch });
       };
-      return /* @__PURE__ */ React19.createElement(React19.Fragment, null, /* @__PURE__ */ React19.createElement(Components12.TextInput, {
+      return /* @__PURE__ */ React18.createElement(React18.Fragment, null, /* @__PURE__ */ React18.createElement(Components12.TextInput, {
         value: link,
         placeholder: "https://cdn.discordapp.com/attachments/...",
         onChange: (v) => update({ link: v })
-      }), /* @__PURE__ */ React19.createElement(Components12.DropdownInput, {
+      }), /* @__PURE__ */ React18.createElement(Components12.DropdownInput, {
         value: type,
         options: [
           { label: "Image", value: "png" },
@@ -7437,7 +7433,7 @@ Select VPN Mode if you have enabled a VPN.`,
       BetterDiscord.Logger.log("New update version found!");
       this.notification = BetterDiscord.UI.showNotification({
         title: "YABDP4Nitro Update Available",
-        icon: () => /* @__PURE__ */ React19.createElement(Icon, {
+        icon: () => /* @__PURE__ */ React18.createElement(Icon, {
           icon: "mdi:update",
           width: "20"
         }),
@@ -7546,28 +7542,28 @@ Select VPN Mode if you have enabled a VPN.`,
     };
     switch (def.type) {
       case "custom":
-        return /* @__PURE__ */ React19.createElement(def.Custom, {
+        return /* @__PURE__ */ React18.createElement(def.Custom, {
           value,
           options: def.options,
           onChange
         });
       case "boolean":
-        return /* @__PURE__ */ React19.createElement(Components12.SwitchInput, {
+        return /* @__PURE__ */ React18.createElement(Components12.SwitchInput, {
           value,
           onChange
         });
       case "number":
-        return /* @__PURE__ */ React19.createElement(Components12.NumberInput, {
+        return /* @__PURE__ */ React18.createElement(Components12.NumberInput, {
           value,
           onChange
         });
       case "string":
-        return /* @__PURE__ */ React19.createElement(Components12.TextInput, {
+        return /* @__PURE__ */ React18.createElement(Components12.TextInput, {
           value,
           onChange
         });
       case "select":
-        return /* @__PURE__ */ React19.createElement(Components12.DropdownInput, {
+        return /* @__PURE__ */ React18.createElement(Components12.DropdownInput, {
           value,
           options: def.options,
           onChange
@@ -7587,27 +7583,27 @@ Select VPN Mode if you have enabled a VPN.`,
         (acc[def.category] ??= []).push(def);
         return acc;
       }, {});
-      return /* @__PURE__ */ React19.createElement(React19.Fragment, null, Object.entries(grouped).map(([category, defs]) => /* @__PURE__ */ React19.createElement(Components12.SettingGroup, {
+      return /* @__PURE__ */ React18.createElement(React18.Fragment, null, Object.entries(grouped).map(([category, defs]) => /* @__PURE__ */ React18.createElement(Components12.SettingGroup, {
         key: category,
         name: category,
         collapsible: true,
         shown: false
-      }, defs.map((def) => /* @__PURE__ */ React19.createElement(Components12.SettingItem, {
+      }, defs.map((def) => /* @__PURE__ */ React18.createElement(Components12.SettingItem, {
         key: def.key,
         name: def.label,
         note: def.note
-      }, this.renderControl(def, values[def.key]))))), BadgesStore_default.isDeveloper(UserStore12.getCurrentUser().id) && /* @__PURE__ */ React19.createElement(Components12.SettingGroup, {
+      }, this.renderControl(def, values[def.key]))))), BadgesStore_default.isDeveloper(UserStore12.getCurrentUser().id) && /* @__PURE__ */ React18.createElement(Components12.SettingGroup, {
         name: "Debug",
         collapsible: true,
         shown: false
-      }, /* @__PURE__ */ React19.createElement(DebugPanel, null)), /* @__PURE__ */ React19.createElement("div", {
+      }, /* @__PURE__ */ React18.createElement(DebugPanel, null)), /* @__PURE__ */ React18.createElement("div", {
         style: { padding: "5px", display: "flex", justifyContent: "space-between" }
-      }, /* @__PURE__ */ React19.createElement(Components12.Tooltip, {
+      }, /* @__PURE__ */ React18.createElement(Components12.Tooltip, {
         text: "Check recent changelog"
       }, (props) => {
-        return /* @__PURE__ */ React19.createElement("div", {
+        return /* @__PURE__ */ React18.createElement("div", {
           ...props
-        }, /* @__PURE__ */ React19.createElement(Icon, {
+        }, /* @__PURE__ */ React18.createElement(Icon, {
           onContextMenu: (event) => {
             const menu = BetterDiscord.ContextMenu.buildMenu(this.buildChangelogMenu());
             BetterDiscord.ContextMenu.open(event, menu);
@@ -7616,11 +7612,11 @@ Select VPN Mode if you have enabled a VPN.`,
           width: 24,
           icon: "material-symbols:update"
         }));
-      }), /* @__PURE__ */ React19.createElement(Components12.Tooltip, {
+      }), /* @__PURE__ */ React18.createElement(Components12.Tooltip, {
         text: "Copy debug info to clipboard"
-      }, (props) => /* @__PURE__ */ React19.createElement("div", {
+      }, (props) => /* @__PURE__ */ React18.createElement("div", {
         ...props
-      }, /* @__PURE__ */ React19.createElement(Icon, {
+      }, /* @__PURE__ */ React18.createElement(Icon, {
         onClick: () => {
           const payload = {
             version: package_default.version,

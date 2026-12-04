@@ -3,12 +3,13 @@
 		{
 			"changes": [
 				{
-					"title": "Unlock fixes",
+					"title": "Various Fixes",
 					"type": "fixed",
 					"items": [
 						"Fixed canUserUse patch not working, resulting in multiple bypasses not working.",
 						"Fixed Soundmojis not working due to overriding to the incorrect variant ID as Discord changed it.",
-						"Fixed Enable Clips Experiments doing nothing. Now it overrides some experiments, though it doesn't do anything yet."
+						"Fixed Enable Clips Experiments doing nothing. Now it overrides some experiments, though it doesn't do anything yet.",
+						"Fixed Fake Inline Hyperlink Emotes not working."
 					]
 				},
 				{
