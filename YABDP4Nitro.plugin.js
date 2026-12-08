@@ -759,7 +759,8 @@ function secondsightifyEncodeOnly(t) {
 }
 function shouldSkipEmojiBypass(emoji, currentChannelId) {
   const shouldAlwaysUseEmojiBypass = SettingsStore_default.get("emojiBypassForValidEmoji");
-  return emoji.type === "UNICODE" || !emoji.guildId || !emoji.id || emoji.useSpriteSheet || shouldAlwaysUseEmojiBypass && (SelectedGuildStore.getLastSelectedGuildId() == emoji.guildId && !emoji.animated && (ChannelStore.getChannel(currentChannelId.toString()).type <= 0 || ChannelStore.getChannel(currentChannelId.toString()).type == 11) && emoji.available || emoji.managed);
+  let currentChannel = ChannelStore.getChannel(currentChannelId.toString());
+  return emoji.type === "UNICODE" || !emoji.guildId || !emoji.id || emoji.useSpriteSheet || shouldAlwaysUseEmojiBypass && (SelectedGuildStore.getLastSelectedGuildId() == emoji.guildId && !emoji.animated && [0, 2, 4, 5, 10, 11, 12, 13, 14, 15, 16].includes(currentChannel.type) && emoji.available || emoji.managed);
 }
 function getEmojiExtension(emoji) {
   const pngEmote = SettingsStore_default.get("PNGemote");
