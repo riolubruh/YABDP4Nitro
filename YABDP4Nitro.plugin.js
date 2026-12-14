@@ -2,7 +2,7 @@
  * @name YABDP4Nitro
  * @author Riolubruh
  * @authorLink https://github.com/riolubruh
- * @version 7.0.13
+ * @version 7.0.14
  * @invite HfFxUbgsBc
  * @source https://github.com/riolubruh/YABDP4Nitro
  * @donate https://github.com/riolubruh/YABDP4Nitro?tab=readme-ov-file#donate
@@ -5761,7 +5761,7 @@ var ProfileFrameElem = React12.lazy(async () => ({
 // src/patches/modules/UserProfileV2.tsx
 var { React: React13, Components: Components10 } = BetterDiscord;
 var { UserStore: UserStore9 } = BetterDiscord.Webpack.Stores;
-var GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot?");
+var GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot");
 var Scroller = styled.div({
   overflowY: "scroll",
   scrollbarWidth: "none",
@@ -6470,6 +6470,20 @@ function loadContextMenus() {
 
 // src/global/changelog/changelog.json
 var changelog_default = {
+  "7.0.14": [
+    {
+      changes: [
+        {
+          title: "Emoji & Profile Hotfix",
+          type: "fixed",
+          items: [
+            "Fixed emojiBypassForValidEmoji not working in certain types of guild channel.",
+            "Fixed YABDP4Nitro tab in profile editor not showing after Discord update."
+          ]
+        }
+      ]
+    }
+  ],
   "7.0.13": [
     {
       changes: [
@@ -6753,7 +6767,7 @@ var package_default = {
   name: "YABDP4Nitro",
   module: "src/index.tsx",
   type: "module",
-  version: "7.0.13",
+  version: "7.0.14",
   private: true,
   devDependencies: {
     "@types/bun": "latest"

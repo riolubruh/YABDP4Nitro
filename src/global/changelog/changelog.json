@@ -1,4 +1,18 @@
 {
+	"7.0.14": [
+		{
+			"changes": [
+				{
+					"title": "Emoji & Profile Hotfix",
+					"type": "fixed",
+					"items": [
+						"Fixed emojiBypassForValidEmoji not working in certain types of guild channel.",
+						"Fixed YABDP4Nitro tab in profile editor not showing after Discord update."
+					]
+				}
+			]
+		}
+	],
 	"7.0.13": [
 		{
 			"changes": [
