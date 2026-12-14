@@ -18,7 +18,7 @@ import StyleDots from "../../ui/TypingStyleDots.tsx";
 const { React, Components } = BetterDiscord;
 const { UserStore } = BetterDiscord.Webpack.Stores;
 
-const GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot?");
+const GLOBAL_FILTER = BetterDiscord.Webpack.Filters.bySource(".showNewContentDot");
 
 const Scroller = styled.div({
 	overflowY: "scroll",
